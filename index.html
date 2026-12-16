@@ -19,12 +19,11 @@ body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 Archivo,"Ping
 header{border-top:10px solid var(--ink)}
 h1{font-size:clamp(30px,4.6vw,50px);line-height:1.08;font-weight:800;font-stretch:112%;margin:0 0 12px;max-width:22em}
 .sub{color:var(--mut);margin:0;font-size:15px}
-.figs{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:0;margin-top:28px;border-top:2px solid var(--ink)}
-.fig{padding:14px 16px 4px 0}
+.figs{display:flex;flex-wrap:wrap;gap:0;margin-top:28px;border-top:2px solid var(--ink)}
+.fig{flex:1 1 90px;padding:14px 16px 4px 0}
 .fig b{display:block;font-size:clamp(40px,6vw,72px);line-height:1;font-weight:800;font-stretch:112%}
 .fig span{font-size:14px;color:var(--mut)}
 .fig.r b{color:var(--red)}.fig.a b{color:var(--amb)}
-@media(max-width:600px){.figs{grid-template-columns:repeat(2,minmax(0,1fr))}}
 h2{font-size:22px;font-weight:800;font-stretch:112%;margin:0 0 6px}
 .note{color:var(--mut);font-size:14px;margin:0 0 18px}
 /* timeline */
@@ -72,7 +71,7 @@ td.n{font-weight:800;font-stretch:112%;font-size:18px}
 <body>
 <header class="band">
  <div class="wrap">
-  <h1>承诺12月底的7条里，1条版本排到了1月，3条还没进开发</h1>
+  <h1>承诺12月底的6条里，3条还没进开发</h1>
   <p class="sub" id="meta">KK需求进度表中上线时间已同步的 11 条需求 · 项目中心进度</p>
   <div class="figs" id="figs"></div>
  </div>
@@ -90,7 +89,7 @@ td.n{font-weight:800;font-stretch:112%;font-size:18px}
 <section class="band" style="padding-top:0">
  <div class="wrap">
   <h2>明细与催办记录</h2>
-  <p class="note">按风险从高到低排。承诺时间按月份折算：12月底=12-31，1月中=01-15，1月底=01-31。</p>
+  <p class="note">按风险从高到低排。承诺时间按月份折算：12月底=12-31，1月中=01-15，1月/1月底=01-31。</p>
   <div class="scroll"><table class="stack" id="tb"></table></div>
  </div>
 </section>
@@ -111,7 +110,6 @@ const SNAP='2026-12-16 16:52';
 const TODAY='2026-12-16';
 // lv: bad 对不上 / warn 有风险 / watch 需关注 / ok 正常
 const D=[
- {n:15,t:'新旧考勤拍照打卡加水印',p:'周悦',pr:'12月底',pd:'2026-12-31',id:'syb-19042',v:'万象270105',vd:'2027-01-05',s:'开发中',nd:'后端开发、APP开发、PC开发',lv:'bad',why:'版本 01-05 发布，晚于承诺',cb:''},
  {n:10,t:'app看板新增客单价（自定义）指标',p:'郑天豪',pr:'12月底',pd:'2026-12-31',id:'syb-19624',v:'万象环境1228',vd:'2026-12-28',s:'等待评审',nd:'需求评审',lv:'warn',why:'离发版 12 天，还在需求评审',cb:''},
  {n:1,t:'并单/拆单后台桌卡片展示订单数量',p:'王淑影',pr:'12月底',pd:'2026-12-31',id:'syb-19047',v:'万象环境1228',vd:'2026-12-28',s:'等待排期处理',nd:'等待进入开发',lv:'warn',why:'还没进开发',cb:''},
  {n:12,t:'拆单流水记录显示台桌名称',p:'王淑影',pr:'12月底',pd:'2026-12-31',id:'syb-19054',v:'万象环境1228',vd:'2026-12-28',s:'等待排期处理',nd:'等待进入开发',lv:'warn',why:'还没进开发',cb:''},
@@ -119,6 +117,7 @@ const D=[
  {n:4,t:'截开后可单独选择截开项打印小票',p:'匡亚奇',pr:'12月底',pd:'2026-12-31',id:'syb-19039',v:'万象环境1221',vd:'2026-12-21',s:'开发中',nd:'收银开发',lv:'ok',why:'',cb:''},
  {n:8,t:'app看板客单数、营业额线上/线下收款修改',p:'郑天豪',pr:'12月底',pd:'2026-12-31',id:'syb-19037',v:'万象环境1228',vd:'2026-12-28',s:'开发中',nd:'APP开发、PC开发',lv:'ok',why:'',cb:''},
  {n:18,t:'支持免填手机号保存预定',p:'王淑影',pr:'12月底',pd:'2026-12-31',id:'syb-19060',v:'万象环境1228',vd:'2026-12-28',s:'开发中',nd:'PC开发、收银开发',lv:'ok',why:'',cb:''},
+ {n:15,t:'新旧考勤拍照打卡加水印',p:'周悦',pr:'1月',pd:'2027-01-31',id:'syb-19042',v:'万象270105',vd:'2027-01-05',s:'开发中',nd:'后端开发、APP开发、PC开发',lv:'ok',why:'',cb:'12-16 上线计划改为明年1月（原12月底）'},
  {n:24,t:'结账时不撤销团购也能继续计费',p:'匡亚奇',pr:'1月中',pd:'2027-01-15',id:'syb-19074',v:'万象270105',vd:'2027-01-05',s:'开发中',nd:'收银开发',lv:'ok',why:'',cb:''},
  {n:26,t:'含助教订单继续计费时只计台费',p:'匡亚奇',pr:'1月中',pd:'2027-01-15',id:'syb-19055',v:'万象270105',vd:'2027-01-05',s:'开发中',nd:'后端开发、收银开发',lv:'ok',why:'',cb:''},
  {n:27,t:'台桌子账单中支持下单商品',p:'匡亚奇',pr:'1月中',pd:'2027-01-15',id:'syb-19057',v:'万象270105',vd:'2027-01-05',s:'开发中',nd:'收银开发',lv:'ok',why:'',cb:''}
@@ -132,7 +131,7 @@ const md=s=>s?s.slice(5):'';
 document.getElementById('meta').textContent=`KK需求进度表中上线时间已同步的 ${D.length} 条需求 · 项目中心数据 ${SNAP}`;
 const cnt=k=>D.filter(x=>x.lv===k).length;
 document.getElementById('figs').innerHTML=[
- ['r',cnt('bad'),'版本晚于承诺'],['a',cnt('warn'),'有风险'],['a',cnt('watch'),'未排版本'],['',cnt('ok'),'按计划']
+ ...(cnt('bad')?[['r',cnt('bad'),'版本晚于承诺']]:[]),['a',cnt('warn'),'有风险'],['a',cnt('watch'),'未排版本'],['',cnt('ok'),'按计划']
 ].map(([c,v,l])=>`<div class="fig ${c}"><b>${v}</b><span>${l}</span></div>`).join('');
 
 const ticks=['2026-12-21','2026-12-28','2027-01-05','2027-01-15','2027-01-31'];
