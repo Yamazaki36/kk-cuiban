@@ -72,7 +72,7 @@ td.n{font-weight:800;font-stretch:112%;font-size:18px}
 <header class="band">
  <div class="wrap">
   <h1>承诺12月底的6条里，3条还没进开发</h1>
-  <p class="sub" id="meta">KK需求进度表中上线时间已同步的 11 条需求 · 项目中心进度</p>
+  <p class="sub" id="meta">已同步上线时间的需求 · 项目中心进度</p>
   <div class="figs" id="figs"></div>
  </div>
 </header>
@@ -114,6 +114,7 @@ const D=[
  {n:1,t:'并单/拆单后台桌卡片展示订单数量',p:'王淑影',pr:'12月底',pd:'2026-12-31',id:'syb-19047',v:'万象环境1228',vd:'2026-12-28',s:'等待排期处理',nd:'等待进入开发',lv:'warn',why:'还没进开发',cb:''},
  {n:12,t:'拆单流水记录显示台桌名称',p:'王淑影',pr:'12月底',pd:'2026-12-31',id:'syb-19054',v:'万象环境1228',vd:'2026-12-28',s:'等待排期处理',nd:'等待进入开发',lv:'warn',why:'还没进开发',cb:''},
  {n:9,t:'新考勤app管理端开发',p:'周悦',pr:'1月底',pd:'2027-01-31',id:'syb-19035',v:'',vd:'',s:'需求确认',nd:'需求确认',lv:'watch',why:'还没排版本',cb:''},
+ {n:'—',t:'财务对账报表（新）线上/线下收款细分',p:'周悦',pr:'1月',pd:'2027-01-31',id:'syb-19040',v:'',vd:'',s:'需求确认',nd:'需求确认',lv:'watch',why:'还没排版本，还在需求确认；不在 KK 表里',cb:'12-16 定为明年1月上线'},
  {n:4,t:'截开后可单独选择截开项打印小票',p:'匡亚奇',pr:'12月底',pd:'2026-12-31',id:'syb-19039',v:'万象环境1221',vd:'2026-12-21',s:'开发中',nd:'收银开发',lv:'ok',why:'',cb:''},
  {n:8,t:'app看板客单数、营业额线上/线下收款修改',p:'郑天豪',pr:'12月底',pd:'2026-12-31',id:'syb-19037',v:'万象环境1228',vd:'2026-12-28',s:'开发中',nd:'APP开发、PC开发',lv:'ok',why:'',cb:''},
  {n:18,t:'支持免填手机号保存预定',p:'王淑影',pr:'12月底',pd:'2026-12-31',id:'syb-19060',v:'万象环境1228',vd:'2026-12-28',s:'开发中',nd:'PC开发、收银开发',lv:'ok',why:'',cb:''},
@@ -128,7 +129,7 @@ const day=s=>{const[y,m,d]=s.split('-').map(Number);return Date.UTC(y,m-1,d)/864
 const A=day(TODAY),B=day('2027-01-31'),pct=s=>Math.max(0,Math.min(100,(day(s)-A)/(B-A)*100));
 const md=s=>s?s.slice(5):'';
 
-document.getElementById('meta').textContent=`KK需求进度表中上线时间已同步的 ${D.length} 条需求 · 项目中心数据 ${SNAP}`;
+document.getElementById('meta').textContent=`已同步上线时间的 ${D.length} 条需求 · 项目中心数据 ${SNAP}`;
 const cnt=k=>D.filter(x=>x.lv===k).length;
 document.getElementById('figs').innerHTML=[
  ...(cnt('bad')?[['r',cnt('bad'),'版本晚于承诺']]:[]),['a',cnt('warn'),'有风险'],['a',cnt('watch'),'未排版本'],['',cnt('ok'),'按计划']
