@@ -56,7 +56,7 @@ h2{font-size:22px;font-weight:800;font-stretch:112%;margin:0 0 6px}
 .lk{color:inherit;text-decoration:underline;text-decoration-color:var(--mut);text-decoration-thickness:1px;text-underline-offset:4px}
 .lk:hover,.lk:focus-visible{text-decoration-color:currentColor;text-decoration-thickness:2px}
 .urge{list-style:none;margin:0;padding:0;border-top:2px solid var(--ink)}
-.urge li{display:grid;grid-template-columns:5.5em 5em minmax(0,1fr) minmax(0,1.1fr);gap:4px 24px;padding:14px 0;border-bottom:1px solid var(--line)}
+.urge li{display:grid;grid-template-columns:5.5em 5em minmax(0,1fr) minmax(0,.65fr) minmax(0,1.1fr);gap:4px 24px;padding:14px 0;border-bottom:1px solid var(--line)}
 .urge b{font-weight:800}.urge small{display:block;color:var(--mut);font-size:14px}
 .urge .why{color:var(--amb)}.urge .bad .why{color:var(--red)}
 .urge .ed{margin:-6px -8px;padding:6px 8px;border:0;background:none;font:inherit;color:inherit;text-align:start;display:block;width:calc(100% + 16px);cursor:pointer}
@@ -87,7 +87,8 @@ button.src{cursor:pointer}button.src:hover,button.src:focus-visible{background:v
 details summary{cursor:pointer;font-size:22px;font-weight:800;font-stretch:112%}
 details[open] summary{margin-bottom:12px}
 .urge .whole{grid-column:1/-1}
-@media(max-width:640px){.urge li{grid-template-columns:4.6em minmax(0,1fr);column-gap:12px}.urge li>div:nth-child(2){grid-area:2/1}.urge li>div:nth-child(3){grid-area:1/2}.urge li>div:nth-child(4){grid-area:2/2}.urge li:has(.efm)>div:nth-child(4){grid-area:3/1/auto/-1}}
+.urge li:has(.efm)>div:nth-child(5){grid-area:2/3/auto/-1}
+@media(max-width:640px){.urge li{grid-template-columns:4.6em minmax(0,1fr);column-gap:12px}.urge li>div:nth-child(2){grid-area:2/1/span 2}.urge li>div:nth-child(3){grid-area:1/2}.urge li>div:nth-child(4){grid-area:2/2}.urge li>div:nth-child(5){grid-area:3/2}.urge li:has(.efm)>div:nth-child(2){grid-area:2/1}.urge li:has(.efm)>div:nth-child(5){grid-area:3/1/auto/-1}}
 .lf{white-space:nowrap;line-height:1.3}.lf b{font-size:22px;font-weight:800;font-stretch:112%}.lf small{display:block;color:var(--mut);font-size:13px}
 td .lf b{font-size:17px}.lf.over{color:var(--red)}
 /* table */
@@ -213,7 +214,7 @@ function judge(row){
   if(x.st==='?')add('watch','流程节点还没查到，跑一遍就有');
   else if(left>=0){
    const st=x.st,dev=x.nd.split('、').filter(n=>n.includes('开发')).join('、');
-   if(st==='early'){if(left<=21)add('warn',`还没进开发（${x.nd||'没有进行中的节点'}）`)}
+   if(st==='early'){if(left<=21)add('warn','还没进开发')}
    else if(st==='dev'){if(left<=5)add('warn','临近发版，还在开发')}
    else if(st==='wait'){if(left<=5)add('warn','临近发版，还没开始测试')}
    else if(left<=3&&st==='test')add('warn','临近发版，还在测试'+(dev?`，${dev}也没结束`:''));
@@ -291,7 +292,7 @@ function render(){
  $('figs').innerHTML=[['r',cnt('bad'),'赶不上'],['a',cnt('warn'),'有风险'],['a',cnt('watch'),'需关注'],['',cnt('ok'),'按计划'],['',done.length,'已上线']]
   .filter(f=>f[1]).map(([c,v,l])=>`<div class="fig ${c}"><b>${v}</b><span>${l}</span></div>`).join('');
 
- const li=x=>`<li class="${x.lv}${x.mine?' mine':''}"><div>${tag(x)}</div><div>${lf(x)}</div><div><b>${link(x.id,x.t)}</b><small>产品 ${esc(x.p||'未填')}</small></div><div>${open===x.id?form(x):auth?`<button type="button" class="ed" data-ed="${esc(x.id)}">${sum(x)}</button>`:sum(x)}</div></li>`;
+ const li=x=>`<li class="${x.lv}${x.mine?' mine':''}"><div>${tag(x)}</div><div>${lf(x)}</div><div><b>${link(x.id,x.t)}</b><small>产品 ${esc(x.p||'未填')}</small></div><div>${esc(prog(x))}<small>当前节点</small></div><div>${open===x.id?form(x):auth?`<button type="button" class="ed" data-ed="${esc(x.id)}">${sum(x)}</button>`:sum(x)}</div></li>`;
  // 改过、但已经不用催的也留在下面,方便再改回去
  const kept=live.filter(x=>!urge.includes(x)&&(x.id===open||x.mine||x.vd!==x.cvd||edits[x.id]?.at.slice(0,10)===TODAY));
  $('urge').innerHTML=(urge.map(li).join('')||'<li><div class="whole">都在计划内。</div></li>')+(kept.length?`<li><small class="whole">改过之后不用催的</small></li>`+kept.map(li).join(''):'');
@@ -306,7 +307,7 @@ function render(){
    (x.vd?`<div class="bar" style="width:${pct(x.vd)}%"></div><div class="dot" style="left:${pct(x.vd)}%"></div>`:`<span class="none">未排版本</span>`)+
    `<div class="pr${pct(x.pd)>80?' end':''}" style="left:${pct(x.pd)}%" data-t="${esc(x.pr)}"></div></div></div>`).join('');
 
- const table=L=>'<thead><tr><th>来源</th><th>需求</th><th>产品</th><th>承诺</th><th>版本</th><th>剩余</th><th>项目中心</th><th>判断</th><th>催办记录</th></tr></thead><tbody>'+
+ const table=L=>'<thead><tr><th>来源</th><th>需求</th><th>产品</th><th>承诺</th><th>版本</th><th>剩余</th><th>当前节点</th><th>判断</th><th>催办记录</th></tr></thead><tbody>'+
   L.map(x=>`<tr><td>${tag(x)}</td><td>${link(x.id,x.t)}</td><td>${esc(x.p||'未填')}</td><td>${esc(x.pr)}${(x.hist||[]).map(h=>`<br><span class="cb">原${esc(h.pr)}，${md(h.at)} 改</span>`).join('')}</td><td>${esc(x.v||'未排版本')}${x.vd?'<br>'+md(x.vd):''}</td><td>${lf(x)}</td><td>${esc(prog(x))}${x.old?`<br><span class="cb">这次没查到，用的是 ${esc(x.old)} 的数据</span>`:''}</td><td><span class="tag ${x.lv==='done'?'ok':x.lv}">${LV[x.lv]}</span>${x.why.length?'<br>'+x.why.map(esc).join('<br>'):''}</td><td class="cb">${auth?`<button type="button" class="cbe" data-cb="${esc(x.id)}">${(x.cb||[]).map(esc).join('<br>')}</button>`:(x.cb||[]).map(esc).join('<br>')||'—'}</td></tr>`).join('')+'</tbody>';
  $('tb').innerHTML=table(live);
  $('donebox').hidden=!done.length;
