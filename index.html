@@ -182,7 +182,9 @@ const day=s=>{const[y,m,d]=s.slice(0,10).split('-').map(Number);return Date.UTC(
 const md=s=>s?s.slice(5):'';
 const EARLY=['需求确认','产品完善中','等待评审','等待排期处理',''];
 // 新流程的需求状态可能是空的,按当前节点推断走到哪一步
-const stage=x=>x.s||(/开发/.test(x.nd)?'开发中':/测试/.test(x.nd)?'测试中':'');
+// 状态写着「开发中」、但当前节点全是分工确认的,算还没进开发
+const unassigned=x=>!!x.nd&&x.nd.split('、').every(n=>n.includes('分工确认'));
+const stage=x=>x.s==='开发中'&&unassigned(x)?'':x.s||(/开发/.test(x.nd)?'开发中':/测试/.test(x.nd)?'测试中':'');
 
 const same=(a,b)=>!!a&&!!b&&a.s===b.s&&a.nd===b.nd&&a.vd===b.vd;
 
