@@ -56,13 +56,20 @@ h2{font-size:22px;font-weight:800;font-stretch:112%;margin:0 0 6px}
 .lk{color:inherit;text-decoration:underline;text-decoration-color:var(--mut);text-decoration-thickness:1px;text-underline-offset:4px}
 .lk:hover,.lk:focus-visible{text-decoration-color:currentColor;text-decoration-thickness:2px}
 .urge{list-style:none;margin:0;padding:0;border-top:2px solid var(--ink)}
-.urge li{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.1fr);gap:4px 24px;padding:14px 0;border-bottom:1px solid var(--line)}
+.urge li{display:grid;grid-template-columns:5.5em minmax(0,1fr) minmax(0,1.1fr);gap:4px 24px;padding:14px 0;border-bottom:1px solid var(--line)}
 .urge b{font-weight:800}.urge small{display:block;color:var(--mut);font-size:14px}
 .urge .why{color:var(--amb)}.urge .bad .why{color:var(--red)}
 .urge .ed{margin:-6px -8px;padding:6px 8px;border:0;background:none;font:inherit;color:inherit;text-align:start;display:block;width:calc(100% + 16px);cursor:pointer}
 .urge .ed:hover,.urge .ed:focus-visible{background:var(--soft)}
 .urge .ed::after{content:"点这里改";font-size:13px;color:var(--mut);text-decoration:underline;text-underline-offset:3px}
-.urge .mine .why{color:inherit}
+.urge .ok .why{color:var(--mut)}.urge .mine .why{color:inherit}
+@media(min-width:601px){.stack td:nth-child(3){white-space:nowrap}}
+.src{display:inline-block;font:inherit;font-size:13px;line-height:1.5;padding:0 7px;border:1.5px solid var(--mut);border-radius:0;background:none;color:var(--ink);white-space:nowrap}
+button.src{cursor:pointer}button.src:hover,button.src:focus-visible{background:var(--ink);color:var(--bg);border-color:var(--ink)}
+#sdlg{border:2px solid var(--ink);background:var(--bg);color:var(--ink);padding:20px;width:min(420px,calc(100vw - 32px))}
+#sdlg::backdrop{background:rgb(0 0 0/.5)}
+#sdlg .efm{grid-template-columns:minmax(0,1fr)}#sdlg p{margin:0;font-size:15px;color:var(--ink)}
+#schips{display:flex;flex-wrap:wrap;gap:8px}#schips .src{padding:5px 12px;font-size:15px}
 .efm{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px 12px;font-size:13px;color:var(--mut)}
 .efm label{display:block}.efm .full{grid-column:1/-1}
 .efm :is(input,textarea){display:block;width:100%;margin-top:3px;padding:8px;font-family:inherit;font-size:16px;color:var(--ink);background:var(--bg);border:1.5px solid var(--mut);border-radius:0}
@@ -75,7 +82,8 @@ h2{font-size:22px;font-weight:800;font-stretch:112%;margin:0 0 6px}
 .stale{color:var(--red);font-size:15px;margin:10px 0 0}
 details summary{cursor:pointer;font-size:22px;font-weight:800;font-stretch:112%}
 details[open] summary{margin-bottom:12px}
-@media(max-width:640px){.urge li{grid-template-columns:minmax(0,1fr)}}
+.urge .whole{grid-column:1/-1}
+@media(max-width:640px){.urge li{grid-template-columns:4.6em minmax(0,1fr);column-gap:12px}.urge li>div:nth-child(3){grid-column:2}.urge li:has(.efm)>div:nth-child(3){grid-column:1/-1}}
 /* table */
 .scroll{overflow-x:auto}
 table{width:100%;border-collapse:collapse;font-size:15px}
@@ -141,9 +149,17 @@ td.n{font-weight:800;font-stretch:112%;font-size:18px}
  </div>
 </section>
 
+<dialog id="sdlg" aria-labelledby="sname"><form class="efm" id="sform">
+ <p id="sname"></p>
+ <div id="schips"></div>
+ <label>需求来源<input name="src" required maxlength="12" autocomplete="off"></label>
+ <div class="act"><button class="main">保存</button><button type="button" id="sno">取消</button><span>网页是公开的，别写门店名和客户名</span></div>
+ <div class="msg" role="alert"></div>
+</form></dialog>
+
 <script>
 {
-const DATA={"snap": "2026-12-25 15:36", "rows": [{"n": "10", "src": "KK", "id": "syb-19624", "t": "app看板新增客单价（自定义）指标", "p": "郑天豪", "pr": "12月底", "pd": "2026-12-31", "s": "已上预发布", "nd": "预发环境测试", "v": "万象环境1228", "vd": "2026-12-28"}, {"n": "1", "src": "KK", "id": "syb-19047", "t": "并单/拆单后台桌卡片展示订单数量", "p": "王淑影", "pr": "12月底", "pd": "2026-12-31", "ed": {"why": "离发版只剩 3 天，预发环境已经在测试了", "vd": "", "at": "2026-12-25 15:34:52", "base": {"s": "测试中", "nd": "PC开发、预发环境测试", "vd": "2026-12-28"}}, "jd": {"lv": "watch", "why": "PC开发节点还没点完成，要确认是不是漏点", "at": "2026-12-25 15:44:12", "base": {"s": "测试中", "nd": "PC开发、预发环境测试", "vd": "2026-12-28"}}, "s": "测试中", "nd": "PC开发、预发环境测试", "v": "万象环境1228", "vd": "2026-12-28"}, {"n": "12", "src": "KK", "id": "syb-19054", "t": "拆单流水记录显示台桌名称", "p": "王淑影", "pr": "12月底", "pd": "2026-12-31", "s": "预发布测试完成", "nd": "验收", "v": "万象环境1228", "vd": "2026-12-28"}, {"n": "9", "src": "KK", "id": "syb-19035", "t": "新考勤app管理端开发", "p": "周悦", "pr": "1月底", "pd": "2027-01-31", "ed": {"why": "", "vd": "2027-01-18", "at": "2026-12-25 15:35:19", "base": {"s": "需求确认", "nd": "需求确认", "vd": "2027-01-05"}}, "s": "需求确认", "nd": "需求确认", "v": "万象270118", "vd": "2027-01-18"}, {"src": "其他", "id": "syb-19040", "t": "财务对账报表（新）线上/线下收款细分", "p": "周悦", "pr": "1月", "pd": "2027-01-31", "cb": ["郑康催的需求；12-16 定为明年1月上线"], "s": "开发中", "nd": "研发分工确认、质检分工确认", "v": "万象270111", "vd": "2027-01-05"}, {"n": "4", "src": "KK", "id": "syb-19039", "t": "截开后可单独选择截开项打印小票", "p": "匡亚奇", "pr": "12月底", "pd": "2026-12-31", "s": "已发布", "nd": "", "v": "万象环境1221", "vd": "2026-12-21"}, {"n": "8", "src": "KK", "id": "syb-19037", "t": "app看板客单数、营业额线上/线下收款修改", "p": "郑天豪", "pr": "12月底", "pd": "2026-12-31", "cb": ["郑康催的需求"], "s": "已上预发布", "nd": "预发环境测试", "v": "万象环境1228", "vd": "2026-12-28"}, {"n": "18", "src": "KK", "id": "syb-19060", "t": "支持免填手机号保存预定", "p": "王淑影", "pr": "12月底", "pd": "2026-12-31", "s": "预发布测试完成", "nd": "验收", "v": "万象环境1228", "vd": "2026-12-28"}, {"n": "15", "src": "KK", "id": "syb-19042", "t": "新旧考勤拍照打卡加水印", "p": "周悦", "pr": "1月", "pd": "2027-01-31", "hist": [{"pr": "12月底", "pd": "2026-12-31", "at": "2026-12-16"}], "cb": ["12-16 上线计划改为明年1月（原12月底）"], "s": "开发中", "nd": "后端开发、APP开发、PC开发", "v": "万象270111", "vd": "2027-01-05", "mv": {"d": "2026-12-16", "from": "万象环境1221", "fd": "2026-12-21"}}, {"n": "24", "src": "KK", "id": "syb-19074", "t": "结账时不撤销团购也能继续计费", "p": "匡亚奇", "pr": "1月中", "pd": "2027-01-15", "s": "验收完成", "nd": "sever发版", "v": "万象环境1228", "vd": "2026-12-28", "mv": {"d": "2026-12-25", "from": "万象270111", "fd": "2027-01-05"}}, {"n": "26", "src": "KK", "id": "syb-19055", "t": "含助教订单继续计费时只计台费", "p": "匡亚奇", "pr": "1月中", "pd": "2027-01-15", "s": "开发完成", "nd": "测试启动", "v": "万象270111", "vd": "2027-01-05", "mv": {"d": "2026-12-16", "from": "万象环境1221", "fd": "2026-12-21"}}, {"n": "27", "src": "KK", "id": "syb-19057", "t": "台桌子账单中支持下单商品", "p": "匡亚奇", "pr": "1月中", "pd": "2027-01-15", "s": "开发完成", "nd": "测试启动", "v": "万象270111", "vd": "2027-01-05", "mv": {"d": "2026-12-16", "from": "万象环境1221", "fd": "2026-12-21"}}, {"n": "25", "src": "KK", "id": "syb-19064", "t": "设了不同点助教台费优惠的台桌支持并桌", "p": "王淑影", "pr": "1月中", "pd": "2027-01-15", "ed": {"why": "", "vd": "2027-01-11", "at": "2026-12-25 15:34:14", "base": {"s": "开发中", "nd": "收银开发、PC开发", "vd": "2027-01-05"}}, "s": "开发中", "nd": "收银开发、PC开发", "v": "万象270111", "vd": "2027-01-05", "mv": {"d": "2026-12-24", "from": "万象环境1228", "fd": "2026-12-28"}}, {"n": "28", "src": "KK", "id": "syb-19066", "t": "助教手机端仅查看本人在课台桌的订单", "p": "王淑影", "pr": "1月中", "pd": "2027-01-15", "s": "开发中", "nd": "后端开发、APP开发、PC开发", "v": "万象270111", "vd": "2027-01-05"}, {"src": "运营", "id": "10000270", "t": "【万象】汇付提现超 5 万自动拆成多笔到账", "p": "吴春燕", "pr": "1-07", "pd": "2027-01-07", "hist": [{"pr": "1月中（1-14）", "pd": "2027-01-14", "at": "2026-12-25"}], "cb": ["12-25 王丽征催，要求加急，他们的其他需求先等；技术说 1-14 可以上"], "ed": {"why": "万象灰度1.4发布，离发版只剩 13 天，还没进开发（研发分工确认、质检分工确认）", "vd": "2027-01-07", "at": "2026-12-25 15:33:55", "base": {"s": "等待排期处理", "nd": "研发分工确认、质检分工确认", "vd": "2027-01-05"}}, "jd": {"lv": "warn", "why": "1-04 灰度前要走完开发和测试，先催分工确认", "at": "2026-12-25 15:44:08", "base": {"s": "等待排期处理", "nd": "研发分工确认、质检分工确认", "vd": "2027-01-05"}}, "s": "等待排期处理", "nd": "研发分工确认、质检分工确认", "v": "万象270111", "vd": "2027-01-05", "mv": {"d": "2026-12-25", "from": "万象270118", "fd": "2027-01-18"}}, {"src": "运营", "id": "10000271", "t": "【商云宝】汇付提现超 5 万自动拆成多笔到账", "p": "吴春燕", "pr": "1月中（1-14）", "pd": "2027-01-14", "cb": ["12-25 王丽征催，要求加急，他们的其他需求先等；技术说 1-14 可以上"], "s": "", "nd": "研发分工确认、质检分工确认", "v": "商云宝270114麒麟", "vd": "2027-01-14"}, {"src": "需求群", "id": "syb-18424", "t": "【万象】多门店：AI与后台权限控制", "p": "刘亚琳", "pr": "1-07（1-04 灰度）", "pd": "2027-01-07", "cb": ["12-25 发布计划：1-04 灰度，1-07 正式；商云宝等万象稳定后再安排"], "s": "测试完成", "nd": "sever发布预发", "v": "万象+多宝AI接口", "vd": "2027-01-07"}, {"src": "需求群", "id": "syb-18893", "t": "【万象】多个页面共用一个接口问题", "pr": "1-07（1-04 灰度）", "pd": "2027-01-07", "cb": ["12-25 发布计划：1-04 灰度，1-07 正式；商云宝等万象稳定后再安排"], "s": "测试完成", "nd": "PC发布预发、sever发布预发", "v": "万象+多宝AI接口", "vd": "2027-01-07"}], "outside": ["KK 表序号 2、6、13：上线时间写的是“时间较久”，不是具体日期。", "KK 表序号 31（syb-19316 预约报表加预约员工）：上线时间为空。", "商云宝 AI 权限控制（syb-18431、syb-18894）：等万象运行稳定后再安排，没给日期。"]};
+const DATA={"snap": "2026-12-25 15:51", "rows": [{"n": "10", "src": "KK", "id": "syb-19624", "t": "app看板新增客单价（自定义）指标", "p": "郑天豪", "pr": "12月底", "pd": "2026-12-31", "s": "已上预发布", "nd": "预发环境测试", "v": "万象环境1228", "vd": "2026-12-28"}, {"n": "1", "src": "KK", "id": "syb-19047", "t": "并单/拆单后台桌卡片展示订单数量", "p": "王淑影", "pr": "12月底", "pd": "2026-12-31", "ed": {"why": "离发版只剩 3 天，预发环境已经在测试了；PC开发节点不用管", "vd": "", "at": "2026-12-25 15:51:39", "base": {"s": "测试中", "nd": "PC开发、预发环境测试", "vd": "2026-12-28"}}, "jd": {"lv": "watch", "why": "PC开发节点还没点完成，要确认是不是漏点", "at": "2026-12-25 15:44:12", "base": {"s": "测试中", "nd": "PC开发、预发环境测试", "vd": "2026-12-28"}}, "s": "测试中", "nd": "PC开发、预发环境测试", "v": "万象环境1228", "vd": "2026-12-28"}, {"n": "12", "src": "KK", "id": "syb-19054", "t": "拆单流水记录显示台桌名称", "p": "王淑影", "pr": "12月底", "pd": "2026-12-31", "s": "预发布测试完成", "nd": "验收", "v": "万象环境1228", "vd": "2026-12-28"}, {"n": "9", "src": "KK", "id": "syb-19035", "t": "新考勤app管理端开发", "p": "周悦", "pr": "1月底", "pd": "2027-01-31", "ed": {"why": "", "vd": "2027-01-18", "at": "2026-12-25 15:35:19", "base": {"s": "需求确认", "nd": "需求确认", "vd": "2027-01-05"}}, "s": "需求确认", "nd": "需求确认", "v": "万象270118", "vd": "2027-01-18"}, {"src": "其他", "id": "syb-19040", "t": "财务对账报表（新）线上/线下收款细分", "p": "周悦", "pr": "1月", "pd": "2027-01-31", "cb": ["郑康催的需求；12-16 定为明年1月上线"], "s": "开发中", "nd": "研发分工确认、质检分工确认", "v": "万象270111", "vd": "2027-01-11", "mv": {"d": "2026-12-25", "from": "万象270111", "fd": "2027-01-05"}}, {"n": "4", "src": "KK", "id": "syb-19039", "t": "截开后可单独选择截开项打印小票", "p": "匡亚奇", "pr": "12月底", "pd": "2026-12-31", "s": "已发布", "nd": "", "v": "万象环境1221", "vd": "2026-12-21"}, {"n": "8", "src": "KK", "id": "syb-19037", "t": "app看板客单数、营业额线上/线下收款修改", "p": "郑天豪", "pr": "12月底", "pd": "2026-12-31", "cb": ["郑康催的需求"], "s": "已上预发布", "nd": "预发环境测试", "v": "万象环境1228", "vd": "2026-12-28"}, {"n": "18", "src": "KK", "id": "syb-19060", "t": "支持免填手机号保存预定", "p": "王淑影", "pr": "12月底", "pd": "2026-12-31", "s": "预发布测试完成", "nd": "验收", "v": "万象环境1228", "vd": "2026-12-28"}, {"n": "15", "src": "KK", "id": "syb-19042", "t": "新旧考勤拍照打卡加水印", "p": "周悦", "pr": "1月", "pd": "2027-01-31", "hist": [{"pr": "12月底", "pd": "2026-12-31", "at": "2026-12-16"}], "cb": ["12-16 上线计划改为明年1月（原12月底）"], "s": "开发中", "nd": "后端开发、APP开发、PC开发", "v": "万象270111", "vd": "2027-01-11", "mv": {"d": "2026-12-25", "from": "万象270111", "fd": "2027-01-05"}}, {"n": "24", "src": "KK", "id": "syb-19074", "t": "结账时不撤销团购也能继续计费", "p": "匡亚奇", "pr": "1月中", "pd": "2027-01-15", "s": "验收完成", "nd": "sever发版", "v": "万象环境1228", "vd": "2026-12-28", "mv": {"d": "2026-12-25", "from": "万象270111", "fd": "2027-01-05"}}, {"n": "26", "src": "KK", "id": "syb-19055", "t": "含助教订单继续计费时只计台费", "p": "匡亚奇", "pr": "1月中", "pd": "2027-01-15", "s": "开发完成", "nd": "测试启动", "v": "万象270111", "vd": "2027-01-11", "mv": {"d": "2026-12-25", "from": "万象270111", "fd": "2027-01-05"}}, {"n": "27", "src": "KK", "id": "syb-19057", "t": "台桌子账单中支持下单商品", "p": "匡亚奇", "pr": "1月中", "pd": "2027-01-15", "s": "开发完成", "nd": "测试启动", "v": "万象270111", "vd": "2027-01-11", "mv": {"d": "2026-12-25", "from": "万象270111", "fd": "2027-01-05"}}, {"n": "25", "src": "KK", "id": "syb-19064", "t": "设了不同点助教台费优惠的台桌支持并桌", "p": "王淑影", "pr": "1月中", "pd": "2027-01-15", "ed": {"why": "", "vd": "2027-01-11", "at": "2026-12-25 15:34:14", "base": {"s": "开发中", "nd": "收银开发、PC开发", "vd": "2027-01-05"}}, "s": "开发中", "nd": "收银开发、PC开发", "v": "万象270111", "vd": "2027-01-11", "mv": {"d": "2026-12-25", "from": "万象270111", "fd": "2027-01-05"}}, {"n": "28", "src": "KK", "id": "syb-19066", "t": "助教手机端仅查看本人在课台桌的订单", "p": "王淑影", "pr": "1月中", "pd": "2027-01-15", "s": "开发中", "nd": "后端开发、APP开发、PC开发", "v": "万象270111", "vd": "2027-01-11", "mv": {"d": "2026-12-25", "from": "万象270111", "fd": "2027-01-05"}}, {"src": "运营", "id": "10000270", "t": "【万象】汇付提现超 5 万自动拆成多笔到账", "p": "吴春燕", "pr": "1-07", "pd": "2027-01-07", "hist": [{"pr": "1月中（1-14）", "pd": "2027-01-14", "at": "2026-12-25"}], "cb": ["12-25 王丽征催，要求加急，他们的其他需求先等；技术说 1-14 可以上"], "ed": {"why": "万象灰度1.4发布，离发版只剩 13 天，还没进开发（研发分工确认、质检分工确认）", "vd": "2027-01-07", "at": "2026-12-25 15:33:55", "base": {"s": "等待排期处理", "nd": "研发分工确认、质检分工确认", "vd": "2027-01-05"}}, "jd": {"lv": "warn", "why": "1-04 灰度前要走完开发和测试，先催分工确认", "at": "2026-12-25 15:44:08", "base": {"s": "等待排期处理", "nd": "研发分工确认、质检分工确认", "vd": "2027-01-05"}}, "s": "等待排期处理", "nd": "研发分工确认、质检分工确认", "v": "万象270111", "vd": "2027-01-11", "mv": {"d": "2026-12-25", "from": "万象270111", "fd": "2027-01-05"}}, {"src": "运营", "id": "10000271", "t": "【商云宝】汇付提现超 5 万自动拆成多笔到账", "p": "吴春燕", "pr": "1月中（1-14）", "pd": "2027-01-14", "cb": ["12-25 王丽征催，要求加急，他们的其他需求先等；技术说 1-14 可以上"], "s": "", "nd": "研发分工确认、质检分工确认", "v": "商云宝270114麒麟", "vd": "2027-01-14"}, {"src": "需求群", "id": "syb-18424", "t": "【万象】多门店：AI与后台权限控制", "p": "刘亚琳", "pr": "1-07（1-04 灰度）", "pd": "2027-01-07", "cb": ["12-25 发布计划：1-04 灰度，1-07 正式；商云宝等万象稳定后再安排"], "s": "测试完成", "nd": "sever发布预发", "v": "万象+多宝AI接口", "vd": "2027-01-07"}, {"src": "需求群", "id": "syb-18893", "t": "【万象】多个页面共用一个接口问题", "pr": "1-07（1-04 灰度）", "pd": "2027-01-07", "cb": ["12-25 发布计划：1-04 灰度，1-07 正式；商云宝等万象稳定后再安排"], "s": "测试完成", "nd": "PC发布预发、sever发布预发", "v": "万象+多宝AI接口", "vd": "2027-01-07"}], "outside": ["KK 表序号 2、6、13：上线时间写的是“时间较久”，不是具体日期。", "KK 表序号 31（syb-19316 预约报表加预约员工）：上线时间为空。", "商云宝 AI 权限控制（syb-18431、syb-18894）：等万象运行稳定后再安排，没给日期。"]};
 const $=i=>document.getElementById(i);
 const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'})[c]);
 const day=s=>{const[y,m,d]=s.slice(0,10).split('-').map(Number);return Date.UTC(y,m-1,d)/864e5};
@@ -160,7 +176,7 @@ const stage=x=>x.s||(/开发/.test(x.nd)?'开发中':/测试/.test(x.nd)?'测试
 // 每条 {pr,pd,vd,why,at,base};生成网页时已经并进 rows 的(ed.at 相同)不再重复盖
 const FILE='data/promise-edits.json';
 let auth=null;try{auth=JSON.parse(localStorage.getItem('issueboard.key')||'null')}catch{}
-let edits={},open=null,busy=false,D=[];
+let edits={},srcs={},open=null,busy=false,D=[];
 const enc=t=>{let o='';for(const c of new TextEncoder().encode(t))o+=String.fromCharCode(c);return btoa(o)};
 const dec=t=>new TextDecoder().decode(Uint8Array.from(atob(t.replace(/\s/g,'')),c=>c.charCodeAt(0)));
 const ERR={net:'连不上 GitHub，检查一下网络再点保存。',key:'钥匙失效了，去「售后问题跟进」换一把新的。',repo:'钥匙打不开 issue-board 仓库。',deny:'GitHub 拒绝了：钥匙没有写权限，或者操作太频繁。',conflict:'刚被别处改过，再点一次保存。'};
@@ -169,7 +185,15 @@ async function gh(method,body){
  if(r.ok)return r.json();
  throw r.status===401?'key':r.status===409||r.status===422?'conflict':r.status===404?'repo':r.status===403?'deny':'net';
 }
-async function load(){const j=await gh('GET');edits=JSON.parse(dec(j.content)).edits||{};return j.sha}
+async function load(){const j=await gh('GET'),d=JSON.parse(dec(j.content));edits=d.edits||{};srcs=d.src||{};return j.sha}
+// 先读最新的再改再存;被别处抢先就重来。change 收到 {edits,src} 直接改
+async function store(what,change){
+ for(let i=0;;i++){
+  const sha=await load(),d={edits:{...edits},src:{...srcs}};change(d);
+  try{await gh('PUT',{message:what,content:enc(JSON.stringify(d,null,1)+'\n'),sha});edits=d.edits;srcs=d.src;return}
+  catch(c){if(c!=='conflict'||i>2)throw c}
+ }
+}
 const now=()=>new Date().toLocaleString('sv-SE',{timeZone:'Asia/Shanghai'}).slice(0,19);
 const same=(a,b)=>!!a&&!!b&&a.s===b.s&&a.nd===b.nd&&a.vd===b.vd;
 
@@ -179,6 +203,7 @@ function judge(row){
   if(e.pd&&e.pd!==x.pd)x.hist=[...(x.hist||[]),{pr:x.pr,pd:x.pd,at:e.at.slice(0,10)}];
   if(e.pd)x.pd=e.pd;if(e.pr)x.pr=e.pr;x.ed=e;
  }
+ const sr=srcs[x.id];if(sr&&sr.at>(x.sat||''))x.src=sr.v;
  const ed=x.ed;
  if(ed?.vd&&ed.base?.vd===x.cvd)x.vd=ed.vd; // 项目中心的发布日变了,手改的就作废
  const r=[],add=(l,w)=>r.push([l,w]);
@@ -217,7 +242,7 @@ function judge(row){
 const url=id=>'https://jindu.taiduobao.com/spaces/syb/items/'+encodeURIComponent(id);
 const link=(id,t)=>`<a class="lk" href="${url(id)}" target="_blank" rel="noopener noreferrer">${esc(t)}</a>`;
 const by=(a,b)=>a.pd.localeCompare(b.pd)||(a.vd||'9').localeCompare(b.vd||'9');
-const tag=x=>x.n?`${esc(x.src)} ${esc(x.n)}`:esc(x.src);
+const tag=x=>{const t=esc(x.src)+(x.n&&x.src==='KK'?' '+esc(x.n):'');return auth?`<button type="button" class="src" data-src="${esc(x.id)}" title="改需求来源">${t}</button>`:`<span class="src">${t}</span>`};
 const sum=x=>`<span class="why">${x.why.map(esc).join('；')||'按计划'}</span><small>承诺 ${esc(x.pr)} · ${esc(x.v||'未排版本')}${x.vd?' '+md(x.vd)+' 发布':''}${x.vd!==x.cvd?`（手改，项目中心是 ${md(x.cvd)||'空'}）`:''}${x.note?`<br>${esc(x.note)}`:''}</small>`;
 const form=x=>`<form class="efm" data-id="${esc(x.id)}">
  <label class="full">情况<textarea name="why" placeholder="清空就恢复自动判断">${esc(x.why.join('；'))}</textarea></label>
@@ -239,10 +264,10 @@ function render(){
  $('figs').innerHTML=[['r',cnt('bad'),'赶不上'],['a',cnt('warn'),'有风险'],['a',cnt('watch'),'需关注'],['',cnt('ok'),'按计划'],['',done.length,'已上线']]
   .filter(f=>f[1]).map(([c,v,l])=>`<div class="fig ${c}"><b>${v}</b><span>${l}</span></div>`).join('');
 
- const li=x=>`<li class="${x.lv}${x.mine?' mine':''}"><div><b>${link(x.id,x.t)}</b><small>${tag(x)} · ${esc(x.id)} · 产品 ${esc(x.p||'未填')}</small></div><div>${open===x.id?form(x):auth?`<button type="button" class="ed" data-ed="${esc(x.id)}">${sum(x)}</button>`:sum(x)}</div></li>`;
+ const li=x=>`<li class="${x.lv}${x.mine?' mine':''}"><div>${tag(x)}</div><div><b>${link(x.id,x.t)}</b><small>产品 ${esc(x.p||'未填')}</small></div><div>${open===x.id?form(x):auth?`<button type="button" class="ed" data-ed="${esc(x.id)}">${sum(x)}</button>`:sum(x)}</div></li>`;
  // 改过、但已经不用催的也留在下面,方便再改回去
  const kept=live.filter(x=>!urge.includes(x)&&(x.id===open||x.mine||x.vd!==x.cvd||edits[x.id]?.at.slice(0,10)===TODAY));
- $('urge').innerHTML=(urge.map(li).join('')||'<li><div>都在计划内。</div></li>')+(kept.length?`<li><small>改过之后不用催的</small></li>`+kept.map(li).join(''):'');
+ $('urge').innerHTML=(urge.map(li).join('')||'<li><div class="whole">都在计划内。</div></li>')+(kept.length?`<li><small class="whole">改过之后不用催的</small></li>`+kept.map(li).join(''):'');
 
  const ends=live.flatMap(x=>[x.pd,x.vd]).filter(Boolean).map(day);
  const A=T,B=Math.max(T+14,...ends),pct=s=>Math.max(0,Math.min(100,(day(s)-A)/(B-A)*100));
@@ -255,7 +280,7 @@ function render(){
    `<div class="pr${pct(x.pd)>80?' end':''}" style="left:${pct(x.pd)}%" data-t="${esc(x.pr)}"></div></div></div>`).join('');
 
  const table=L=>'<thead><tr><th>来源</th><th>需求</th><th>产品</th><th>承诺</th><th>版本</th><th>项目中心</th><th>判断</th><th>催办记录</th></tr></thead><tbody>'+
-  L.map(x=>`<tr><td>${tag(x)}</td><td>${link(x.id,x.t)}</td><td>${esc(x.p||'未填')}</td><td>${esc(x.pr)}${(x.hist||[]).map(h=>`<br><span class="cb">原${esc(h.pr)}，${md(h.at)} 改</span>`).join('')}</td><td>${esc(x.v||'未排版本')}${x.vd?'<br>'+md(x.vd):''}</td><td>${esc(x.id)}<br>${esc([x.s===null?'找不到':x.s,x.nd].filter(Boolean).join(' / '))}${x.old?`<br><span class="cb">这次没查到，用的是 ${esc(x.old)} 的数据</span>`:''}</td><td><span class="tag ${x.lv==='done'?'ok':x.lv}">${LV[x.lv]}</span>${x.why.length?'<br>'+x.why.map(esc).join('<br>'):''}</td><td class="cb">${(x.cb||[]).map(esc).join('<br>')||'—'}</td></tr>`).join('')+'</tbody>';
+  L.map(x=>`<tr><td>${tag(x)}</td><td>${link(x.id,x.t)}</td><td>${esc(x.p||'未填')}</td><td>${esc(x.pr)}${(x.hist||[]).map(h=>`<br><span class="cb">原${esc(h.pr)}，${md(h.at)} 改</span>`).join('')}</td><td>${esc(x.v||'未排版本')}${x.vd?'<br>'+md(x.vd):''}</td><td>${esc([x.s===null?'找不到':x.s,x.nd].filter(Boolean).join(' / '))}${x.old?`<br><span class="cb">这次没查到，用的是 ${esc(x.old)} 的数据</span>`:''}</td><td><span class="tag ${x.lv==='done'?'ok':x.lv}">${LV[x.lv]}</span>${x.why.length?'<br>'+x.why.map(esc).join('<br>'):''}</td><td class="cb">${(x.cb||[]).map(esc).join('<br>')||'—'}</td></tr>`).join('')+'</tbody>';
  $('tb').innerHTML=table(live);
  $('donebox').hidden=!done.length;
  if(done.length){$('donesum').textContent=`已上线 ${done.length} 条`;$('tbdone').innerHTML=table(done)}
@@ -278,16 +303,33 @@ $('urge').addEventListener('submit',async ev=>{
  const e={pr,pd,vd,why,at:now(),base:x.base};
  busy=true;btn.disabled=true;btn.textContent='保存中';msg.textContent='';
  try{
-  for(let i=0;;i++){
-   const sha=await load(),next={...edits,[x.id]:e};
-   try{await gh('PUT',{message:'承诺页编辑 '+x.id,content:enc(JSON.stringify({edits:next},null,1)+'\n'),sha});edits=next;break}
-   catch(c){if(c!=='conflict'||i>2)throw c}
-  }
+  await store('承诺页编辑 '+x.id,d=>{d.edits[x.id]=e});
   open=null;busy=false;render();
  }catch(c){busy=false;btn.disabled=false;btn.textContent='保存';msg.textContent='没存进去。'+(ERR[c]||ERR.net)}
 });
+// —— 改来源:明细表和催办列表里的来源标签都能点
+let sid=null;
+document.addEventListener('click',ev=>{
+ const b=ev.target.closest('[data-src]');if(!b||busy)return;
+ const x=D.find(d=>d.id===b.dataset.src);sid=x.id;
+ $('sname').textContent=x.t;$('sform').elements.src.value=x.src;$('sform').querySelector('.msg').textContent='';
+ $('schips').innerHTML=[...new Set([...D.map(d=>d.src),'业务群','基层业务','售后','客户','企微'])].filter(v=>v!=='其他').map(v=>`<button type="button" class="src">${esc(v)}</button>`).join('');
+ $('sdlg').showModal();
+});
+$('schips').addEventListener('click',ev=>{const b=ev.target.closest('button');if(b)$('sform').elements.src.value=b.textContent});
+$('sno').addEventListener('click',()=>{if(!busy)$('sdlg').close()});
+$('sdlg').addEventListener('cancel',ev=>{if(busy)ev.preventDefault()});
+$('sform').addEventListener('submit',async ev=>{
+ ev.preventDefault();if(busy)return;
+ const f=ev.target,v=f.elements.src.value.trim(),btn=f.querySelector('.main'),msg=f.querySelector('.msg');if(!v)return;
+ if(v===D.find(d=>d.id===sid).src){$('sdlg').close();return}
+ busy=true;btn.disabled=true;btn.textContent='保存中';msg.textContent='';
+ try{await store('承诺页改来源 '+sid,d=>{d.src[sid]={v,at:now()}});$('sdlg').close();if(!open)render();else for(const b of document.querySelectorAll('[data-src]'))if(b.dataset.src===sid)b.textContent=v}
+ catch(c){msg.textContent='没存进去。'+(ERR[c]||ERR.net)}
+ busy=false;btn.disabled=false;btn.textContent='保存';
+});
 $('ehint').innerHTML=auth?'':'要在这里直接改，先在这台设备打开<a class="lk" href="https://yamazaki36.github.io/issue-board-web/">售后问题跟进</a>连接一次，再回来刷新。';
-if(DATA.outside.length)$('outside').innerHTML=DATA.outside.map(s=>`<li>${esc(s).replace(/syb-\d+/g,i=>link(i,i))}</li>`).join('');else $('outbox').remove();
+if(DATA.outside.length)$('outside').innerHTML=DATA.outside.map(s=>`<li>${esc(s).replace(/\[([^\]]+)\]\(([\w-]+)\)/g,(_,t,i)=>link(i,t))}</li>`).join('');else $('outbox').remove();
 render();
 if(auth)load().then(()=>{if(!open)render()}).catch(c=>{$('ehint').textContent='没读到最新的修改。'+(ERR[c]||ERR.net)});
 }
