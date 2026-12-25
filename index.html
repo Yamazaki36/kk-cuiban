@@ -53,6 +53,8 @@ h2{font-size:22px;font-weight:800;font-stretch:112%;margin:0 0 6px}
 .lg-p::before{width:3px;height:14px;background:var(--red)}
 @media(max-width:640px){.axis,.row{grid-template-columns:minmax(0,1fr);gap:4px}.axis>div:first-child{display:none}}
 /* urge */
+.lk{color:inherit;text-decoration:underline;text-decoration-color:var(--mut);text-decoration-thickness:1px;text-underline-offset:4px}
+.lk:hover,.lk:focus-visible{text-decoration-color:currentColor;text-decoration-thickness:2px}
 .urge{list-style:none;margin:0;padding:0;border-top:2px solid var(--ink)}
 .urge li{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.1fr);gap:4px 24px;padding:14px 0;border-bottom:1px solid var(--line)}
 .urge b{font-weight:800}.urge small{display:block;color:var(--mut);font-size:14px}
@@ -127,7 +129,7 @@ td.n{font-weight:800;font-stretch:112%;font-size:18px}
 
 <script>
 {
-const DATA={"snap": "2026-12-25 11:03", "rows": [{"n": "10", "src": "KK", "id": "syb-19624", "t": "app看板新增客单价（自定义）指标", "p": "郑天豪", "pr": "12月底", "pd": "2026-12-31", "s": "已上预发布", "nd": "预发环境测试", "v": "万象环境1228", "vd": "2026-12-28"}, {"n": "1", "src": "KK", "id": "syb-19047", "t": "并单/拆单后台桌卡片展示订单数量", "p": "王淑影", "pr": "12月底", "pd": "2026-12-31", "s": "测试中", "nd": "PC开发、收银测试、后端测试、PC测试", "v": "万象环境1228", "vd": "2026-12-28"}, {"n": "12", "src": "KK", "id": "syb-19054", "t": "拆单流水记录显示台桌名称", "p": "王淑影", "pr": "12月底", "pd": "2026-12-31", "s": "测试中", "nd": "收银测试、后端测试", "v": "万象环境1228", "vd": "2026-12-28"}, {"n": "9", "src": "KK", "id": "syb-19035", "t": "新考勤app管理端开发", "p": "周悦", "pr": "1月底", "pd": "2027-01-31", "s": "需求确认", "nd": "需求确认", "v": "万象270111", "vd": "2027-01-05"}, {"src": "其他", "id": "syb-19040", "t": "财务对账报表（新）线上/线下收款细分", "p": "周悦", "pr": "1月", "pd": "2027-01-31", "cb": ["郑康催的需求；12-16 定为明年1月上线"], "s": "开发中", "nd": "后端开发、APP开发、PC开发", "v": "万象270111", "vd": "2027-01-05"}, {"n": "4", "src": "KK", "id": "syb-19039", "t": "截开后可单独选择截开项打印小票", "p": "匡亚奇", "pr": "12月底", "pd": "2026-12-31", "s": "已发布", "nd": "", "v": "万象环境1221", "vd": "2026-12-21"}, {"n": "8", "src": "KK", "id": "syb-19037", "t": "app看板客单数、营业额线上/线下收款修改", "p": "郑天豪", "pr": "12月底", "pd": "2026-12-31", "cb": ["郑康催的需求"], "s": "已上预发布", "nd": "预发环境测试", "v": "万象环境1228", "vd": "2026-12-28"}, {"n": "18", "src": "KK", "id": "syb-19060", "t": "支持免填手机号保存预定", "p": "王淑影", "pr": "12月底", "pd": "2026-12-31", "s": "已上预发布", "nd": "预发环境测试", "v": "万象环境1228", "vd": "2026-12-28"}, {"n": "15", "src": "KK", "id": "syb-19042", "t": "新旧考勤拍照打卡加水印", "p": "周悦", "pr": "1月", "pd": "2027-01-31", "hist": [{"pr": "12月底", "pd": "2026-12-31", "at": "2026-12-16"}], "cb": ["12-16 上线计划改为明年1月（原12月底）"], "s": "开发中", "nd": "后端开发、APP开发、PC开发", "v": "万象270111", "vd": "2027-01-05", "mv": {"d": "2026-12-16", "from": "万象环境1221", "fd": "2026-12-21"}}, {"n": "24", "src": "KK", "id": "syb-19074", "t": "结账时不撤销团购也能继续计费", "p": "匡亚奇", "pr": "1月中", "pd": "2027-01-15", "s": "验收完成", "nd": "sever发版", "v": "万象环境1228", "vd": "2026-12-28", "mv": {"d": "2026-12-25", "from": "万象270111", "fd": "2027-01-05"}}, {"n": "26", "src": "KK", "id": "syb-19055", "t": "含助教订单继续计费时只计台费", "p": "匡亚奇", "pr": "1月中", "pd": "2027-01-15", "s": "开发完成", "nd": "测试启动", "v": "万象270111", "vd": "2027-01-05", "mv": {"d": "2026-12-16", "from": "万象环境1221", "fd": "2026-12-21"}}, {"n": "27", "src": "KK", "id": "syb-19057", "t": "台桌子账单中支持下单商品", "p": "匡亚奇", "pr": "1月中", "pd": "2027-01-15", "s": "开发完成", "nd": "测试启动", "v": "万象270111", "vd": "2027-01-05", "mv": {"d": "2026-12-16", "from": "万象环境1221", "fd": "2026-12-21"}}, {"n": "25", "src": "KK", "id": "syb-19064", "t": "设了不同点助教台费优惠的台桌支持并桌", "p": "王淑影", "pr": "1月中", "pd": "2027-01-15", "s": "开发中", "nd": "收银开发、PC开发", "v": "万象270111", "vd": "2027-01-05", "mv": {"d": "2026-12-24", "from": "万象环境1228", "fd": "2026-12-28"}}, {"n": "28", "src": "KK", "id": "syb-19066", "t": "助教手机端仅查看本人在课台桌的订单", "p": "王淑影", "pr": "1月中", "pd": "2027-01-15", "s": "开发中", "nd": "后端开发、APP开发、PC开发", "v": "万象270111", "vd": "2027-01-05"}], "outside": ["KK 表序号 2、6、13：上线时间写的是“时间较久”，不是具体日期。", "KK 表序号 31（syb-19316 预约报表加预约员工）：上线时间为空。"]};
+const DATA={"snap": "2026-12-25 11:03", "rows": [{"n": "10", "src": "KK", "id": "syb-19624", "t": "app看板新增客单价（自定义）指标", "p": "郑天豪", "pr": "12月底", "pd": "2026-12-31", "s": "已上预发布", "nd": "预发环境测试", "v": "万象环境1228", "vd": "2026-12-28"}, {"n": "1", "src": "KK", "id": "syb-19047", "t": "并单/拆单后台桌卡片展示订单数量", "p": "王淑影", "pr": "12月底", "pd": "2026-12-31", "s": "测试中", "nd": "PC开发、收银测试、后端测试、PC测试", "v": "万象环境1228", "vd": "2026-12-28"}, {"n": "12", "src": "KK", "id": "syb-19054", "t": "拆单流水记录显示台桌名称", "p": "王淑影", "pr": "12月底", "pd": "2026-12-31", "s": "测试中", "nd": "收银测试、后端测试", "v": "万象环境1228", "vd": "2026-12-28"}, {"n": "9", "src": "KK", "id": "syb-19035", "t": "新考勤app管理端开发", "p": "周悦", "pr": "1月底", "pd": "2027-01-31", "s": "需求确认", "nd": "需求确认", "v": "万象270111", "vd": "2027-01-05"}, {"src": "其他", "id": "syb-19040", "t": "财务对账报表（新）线上/线下收款细分", "p": "周悦", "pr": "1月", "pd": "2027-01-31", "cb": ["郑康催的需求；12-16 定为明年1月上线"], "s": "开发中", "nd": "后端开发、APP开发、PC开发", "v": "万象270111", "vd": "2027-01-05"}, {"n": "4", "src": "KK", "id": "syb-19039", "t": "截开后可单独选择截开项打印小票", "p": "匡亚奇", "pr": "12月底", "pd": "2026-12-31", "s": "已发布", "nd": "", "v": "万象环境1221", "vd": "2026-12-21"}, {"n": "8", "src": "KK", "id": "syb-19037", "t": "app看板客单数、营业额线上/线下收款修改", "p": "郑天豪", "pr": "12月底", "pd": "2026-12-31", "cb": ["郑康催的需求"], "s": "已上预发布", "nd": "预发环境测试", "v": "万象环境1228", "vd": "2026-12-28"}, {"n": "18", "src": "KK", "id": "syb-19060", "t": "支持免填手机号保存预定", "p": "王淑影", "pr": "12月底", "pd": "2026-12-31", "s": "已上预发布", "nd": "预发环境测试", "v": "万象环境1228", "vd": "2026-12-28"}, {"n": "15", "src": "KK", "id": "syb-19042", "t": "新旧考勤拍照打卡加水印", "p": "周悦", "pr": "1月", "pd": "2027-01-31", "hist": [{"pr": "12月底", "pd": "2026-12-31", "at": "2026-12-16"}], "cb": ["12-16 上线计划改为明年1月（原12月底）"], "s": "开发中", "nd": "后端开发、APP开发、PC开发", "v": "万象270111", "vd": "2027-01-05", "mv": {"d": "2026-12-16", "from": "万象环境1221", "fd": "2026-12-21"}}, {"n": "24", "src": "KK", "id": "syb-19074", "t": "结账时不撤销团购也能继续计费", "p": "匡亚奇", "pr": "1月中", "pd": "2027-01-15", "s": "验收完成", "nd": "sever发版", "v": "万象环境1228", "vd": "2026-12-28", "mv": {"d": "2026-12-25", "from": "万象270111", "fd": "2027-01-05"}}, {"n": "26", "src": "KK", "id": "syb-19055", "t": "含助教订单继续计费时只计台费", "p": "匡亚奇", "pr": "1月中", "pd": "2027-01-15", "s": "开发完成", "nd": "测试启动", "v": "万象270111", "vd": "2027-01-05", "mv": {"d": "2026-12-16", "from": "万象环境1221", "fd": "2026-12-21"}}, {"n": "27", "src": "KK", "id": "syb-19057", "t": "台桌子账单中支持下单商品", "p": "匡亚奇", "pr": "1月中", "pd": "2027-01-15", "s": "开发完成", "nd": "测试启动", "v": "万象270111", "vd": "2027-01-05", "mv": {"d": "2026-12-16", "from": "万象环境1221", "fd": "2026-12-21"}}, {"n": "25", "src": "KK", "id": "syb-19064", "t": "设了不同点助教台费优惠的台桌支持并桌", "p": "王淑影", "pr": "1月中", "pd": "2027-01-15", "s": "开发中", "nd": "收银开发、PC开发", "v": "万象270111", "vd": "2027-01-05", "mv": {"d": "2026-12-24", "from": "万象环境1228", "fd": "2026-12-28"}}, {"n": "28", "src": "KK", "id": "syb-19066", "t": "助教手机端仅查看本人在课台桌的订单", "p": "王淑影", "pr": "1月中", "pd": "2027-01-15", "s": "开发中", "nd": "后端开发、APP开发、PC开发", "v": "万象270111", "vd": "2027-01-05"}, {"src": "运营", "id": "10000270", "t": "【万象】汇付提现超 5 万自动拆成多笔到账", "p": "吴春燕", "pr": "1月中（1-14）", "pd": "2027-01-14", "cb": ["12-25 王丽征催，要求加急，他们的其他需求先等；技术说 1-14 可以上"], "s": "需求确认", "nd": "需求确认", "v": "万象270118", "vd": "2027-01-18"}, {"src": "运营", "id": "10000271", "t": "【商云宝】汇付提现超 5 万自动拆成多笔到账", "p": "吴春燕", "pr": "1月中（1-14）", "pd": "2027-01-14", "cb": ["12-25 王丽征催，要求加急，他们的其他需求先等；技术说 1-14 可以上"], "s": "", "nd": "需求确认", "v": "", "vd": ""}], "outside": ["KK 表序号 2、6、13：上线时间写的是“时间较久”，不是具体日期。", "KK 表序号 31（syb-19316 预约报表加预约员工）：上线时间为空。"]};
 const $=i=>document.getElementById(i);
 const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'})[c]);
 const day=s=>{const[y,m,d]=s.slice(0,10).split('-').map(Number);return Date.UTC(y,m-1,d)/864e5};
@@ -137,23 +139,25 @@ const md=s=>s?s.slice(5):'';
 const TODAY=new Date(Date.now()+288e5).toISOString().slice(0,10),T=day(TODAY);
 const EARLY=['需求确认','产品完善中','等待评审','等待排期处理',''];
 const LV={bad:'赶不上',warn:'有风险',watch:'需关注',ok:'正常',done:'已上线'};
+// 新流程的需求状态可能是空的,按当前节点推断走到哪一步
+const stage=x=>x.s||(/开发/.test(x.nd)?'开发中':/测试/.test(x.nd)?'测试中':'');
 const D=DATA.rows.map(x=>{
  const r=[],add=(l,w)=>r.push([l,w]);
  const p=day(x.pd),v=x.vd?day(x.vd):null,left=(v===null?p:Math.min(v,p))-T;
  if(x.s==='已发布')return{...x,lv:'done',why:[]};
- if(!x.s)add('bad','项目中心找不到这条需求');
+ if(x.s===null)add('bad','项目中心找不到这条需求');
  if(x.s==='已终止')add('bad','项目中心里已终止');
  else{
   if(p<T)add('bad',`已逾期 ${T-p} 天`);
   if(v===null)add(p-T<=14?'warn':'watch','还没排版本');
   else if(v>p)add('bad',`版本比承诺晚 ${v-p} 天`);
   else if(v<T)add('bad',`版本日 ${md(x.vd)} 已过，还没发布`);
-  if(x.s&&left>=0){
-   const d=left?`只剩 ${left} 天`:'就是今天',w=v===null?'离承诺日':'离发版';
-   if(EARLY.includes(x.s)){if(left<=14)add('warn',`${w}${d}，还没进开发（${x.nd||x.s}）`)}
-   else if(x.s==='开发中'){if(left<=5)add('warn',`${w}${d}，还在开发`)}
-   else if(x.s==='开发完成'){if(left<=5)add('warn',`${w}${d}，还没开始测试`)}
-   else if(x.s==='测试中'&&left<=3){const dev=x.nd.split('、').filter(n=>n.includes('开发'));add('warn',`${w}${d}，还在测试`+(dev.length?`，${dev.join('、')}也没结束`:''))}
+  if(x.s!==null&&left>=0){
+   const st=stage(x),d=left?`只剩 ${left} 天`:'就是今天',w=v===null?'离承诺日':'离发版';
+   if(EARLY.includes(st)){if(left<=14)add('warn',`${w}${d}，还没进开发（${x.nd||x.s}）`)}
+   else if(st==='开发中'){if(left<=5)add('warn',`${w}${d}，还在开发`)}
+   else if(st==='开发完成'){if(left<=5)add('warn',`${w}${d}，还没开始测试`)}
+   else if(st==='测试中'&&left<=3){const dev=x.nd.split('、').filter(n=>n.includes('开发'));add('warn',`${w}${d}，还在测试`+(dev.length?`，${dev.join('、')}也没结束`:''))}
   }
   if(x.mv&&x.vd&&day(x.vd)>day(x.mv.fd)&&T-day(x.mv.d)<=7)add('warn',`${md(x.mv.d)} 版本从 ${md(x.mv.fd)} 挪到 ${md(x.vd)}`);
  }
@@ -164,6 +168,8 @@ const by=(a,b)=>a.pd.localeCompare(b.pd)||(a.vd||'9').localeCompare(b.vd||'9');
 const live=D.filter(x=>x.lv!=='done').sort(by),done=D.filter(x=>x.lv==='done').sort((a,b)=>b.vd.localeCompare(a.vd));
 const cnt=k=>live.filter(x=>x.lv===k).length;
 const urge=live.filter(x=>x.lv==='bad'||x.lv==='warn').sort((a,b)=>(a.lv==='bad'?0:1)-(b.lv==='bad'?0:1)||by(a,b));
+const url=id=>'https://jindu.taiduobao.com/spaces/syb/items/'+encodeURIComponent(id);
+const link=(id,t)=>`<a class="lk" href="${url(id)}" target="_blank" rel="noopener noreferrer">${esc(t)}</a>`;
 const tag=x=>x.n?`${esc(x.src)} ${esc(x.n)}`:esc(x.src);
 
 $('h1').textContent=urge.length?`${live.length} 条承诺没上线，今天要催 ${urge.length} 条`:`${live.length} 条承诺没上线，今天没有要催的`;
@@ -173,7 +179,7 @@ if(age>=2){$('stale').hidden=false;$('stale').textContent=`项目中心数据已
 $('figs').innerHTML=[['r',cnt('bad'),'赶不上'],['a',cnt('warn'),'有风险'],['a',cnt('watch'),'需关注'],['',cnt('ok'),'按计划'],['',done.length,'已上线']]
  .filter(f=>f[1]).map(([c,v,l])=>`<div class="fig ${c}"><b>${v}</b><span>${l}</span></div>`).join('');
 
-$('urge').innerHTML=urge.map(x=>`<li class="${x.lv}"><div><b>${esc(x.t)}</b><small>${tag(x)} · ${esc(x.id)} · 产品 ${esc(x.p||'未填')}</small></div><div><span class="why">${x.why.map(esc).join('；')}</span><small>承诺 ${esc(x.pr)} · ${esc(x.v||'未排版本')}${x.vd?' '+md(x.vd)+' 发布':''}</small></div></li>`).join('')||'<li><div>都在计划内。</div></li>';
+$('urge').innerHTML=urge.map(x=>`<li class="${x.lv}"><div><b>${link(x.id,x.t)}</b><small>${tag(x)} · ${esc(x.id)} · 产品 ${esc(x.p||'未填')}</small></div><div><span class="why">${x.why.map(esc).join('；')}</span><small>承诺 ${esc(x.pr)} · ${esc(x.v||'未排版本')}${x.vd?' '+md(x.vd)+' 发布':''}</small></div></li>`).join('')||'<li><div>都在计划内。</div></li>';
 
 const ends=live.flatMap(x=>[x.pd,x.vd]).filter(Boolean).map(day);
 const A=T,B=Math.max(T+14,...ends),pct=s=>Math.max(0,Math.min(100,(day(s)-A)/(B-A)*100));
@@ -181,15 +187,15 @@ const ticks=[];
 for(const s of [...new Set(live.flatMap(x=>[x.vd,x.pd]))].filter(s=>s&&day(s)>=A).sort())if(!ticks.length||pct(s)-pct(ticks[ticks.length-1])>=9)ticks.push(s);
 if(!ticks.length)ticks.push(iso(B));
 $('tl').innerHTML=`<div class="axis"><div>今天 ${md(TODAY)}</div><div class="ticks">${ticks.map(t=>`<i style="left:${pct(t)}%">${md(t)}</i>`).join('')}</div></div>`+
- live.map(x=>`<div class="row ${x.lv}"><div class="lab">${esc(x.t)}<small>${esc(x.v||'未排版本')} · ${esc(x.nd||x.s)}</small></div><div class="trk">`+
+ live.map(x=>`<div class="row ${x.lv}"><div class="lab">${link(x.id,x.t)}<small>${esc(x.v||'未排版本')} · ${esc(x.nd||x.s)}</small></div><div class="trk">`+
   (x.vd?`<div class="bar" style="width:${pct(x.vd)}%"></div><div class="dot" style="left:${pct(x.vd)}%"></div>`:`<span class="none">未排版本</span>`)+
   `<div class="pr${pct(x.pd)>80?' end':''}" style="left:${pct(x.pd)}%" data-t="${esc(x.pr)}"></div></div></div>`).join('');
 
 const table=L=>'<thead><tr><th>来源</th><th>需求</th><th>产品</th><th>承诺</th><th>版本</th><th>项目中心</th><th>判断</th><th>催办记录</th></tr></thead><tbody>'+
- L.map(x=>`<tr><td>${tag(x)}</td><td>${esc(x.t)}</td><td>${esc(x.p||'未填')}</td><td>${esc(x.pr)}${(x.hist||[]).map(h=>`<br><span class="cb">原${esc(h.pr)}，${md(h.at)} 改</span>`).join('')}</td><td>${esc(x.v||'未排版本')}${x.vd?'<br>'+md(x.vd):''}</td><td>${esc(x.id)}<br>${esc(x.s||'找不到')}${x.nd?' / '+esc(x.nd):''}${x.old?`<br><span class="cb">这次没查到，用的是 ${esc(x.old)} 的数据</span>`:''}</td><td><span class="tag ${x.lv==='done'?'ok':x.lv}">${LV[x.lv]}</span>${x.why.length?'<br>'+x.why.map(esc).join('<br>'):''}</td><td class="cb">${(x.cb||[]).map(esc).join('<br>')||'—'}</td></tr>`).join('')+'</tbody>';
+ L.map(x=>`<tr><td>${tag(x)}</td><td>${link(x.id,x.t)}</td><td>${esc(x.p||'未填')}</td><td>${esc(x.pr)}${(x.hist||[]).map(h=>`<br><span class="cb">原${esc(h.pr)}，${md(h.at)} 改</span>`).join('')}</td><td>${esc(x.v||'未排版本')}${x.vd?'<br>'+md(x.vd):''}</td><td>${esc(x.id)}<br>${esc([x.s===null?'找不到':x.s,x.nd].filter(Boolean).join(' / '))}${x.old?`<br><span class="cb">这次没查到，用的是 ${esc(x.old)} 的数据</span>`:''}</td><td><span class="tag ${x.lv==='done'?'ok':x.lv}">${LV[x.lv]}</span>${x.why.length?'<br>'+x.why.map(esc).join('<br>'):''}</td><td class="cb">${(x.cb||[]).map(esc).join('<br>')||'—'}</td></tr>`).join('')+'</tbody>';
 $('tb').innerHTML=table(live);
 if(done.length){$('donesum').textContent=`已上线 ${done.length} 条`;$('tbdone').innerHTML=table(done)}else $('donebox').remove();
-if(DATA.outside.length)$('outside').innerHTML=DATA.outside.map(s=>`<li>${esc(s)}</li>`).join('');else $('outbox').remove();
+if(DATA.outside.length)$('outside').innerHTML=DATA.outside.map(s=>`<li>${esc(s).replace(/syb-\d+/g,i=>link(i,i))}</li>`).join('');else $('outbox').remove();
 }
 </script>
 </body>
