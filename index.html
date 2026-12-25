@@ -59,6 +59,19 @@ h2{font-size:22px;font-weight:800;font-stretch:112%;margin:0 0 6px}
 .urge li{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.1fr);gap:4px 24px;padding:14px 0;border-bottom:1px solid var(--line)}
 .urge b{font-weight:800}.urge small{display:block;color:var(--mut);font-size:14px}
 .urge .why{color:var(--amb)}.urge .bad .why{color:var(--red)}
+.urge .ed{margin:-6px -8px;padding:6px 8px;border:0;background:none;font:inherit;color:inherit;text-align:start;display:block;width:calc(100% + 16px);cursor:pointer}
+.urge .ed:hover,.urge .ed:focus-visible{background:var(--soft)}
+.urge .ed::after{content:"点这里改";font-size:13px;color:var(--mut);text-decoration:underline;text-underline-offset:3px}
+.urge .mine .why{color:inherit}
+.efm{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px 12px;font-size:13px;color:var(--mut)}
+.efm label{display:block}.efm .full{grid-column:1/-1}
+.efm :is(input,textarea){display:block;width:100%;margin-top:3px;padding:8px;font-family:inherit;font-size:16px;color:var(--ink);background:var(--bg);border:1.5px solid var(--mut);border-radius:0}
+.efm textarea{resize:vertical;min-height:64px}
+.efm .act{display:flex;flex-wrap:wrap;gap:8px 12px;align-items:center}
+.efm button,.go{font:inherit;font-size:15px;padding:8px 18px;border:1.5px solid var(--ink);background:none;color:var(--ink);cursor:pointer}
+.efm button.main{background:var(--ink);color:var(--bg)}.efm button:disabled{opacity:.5}
+.efm .msg{color:var(--red)}
+@media(max-width:640px){.efm{grid-template-columns:minmax(0,1fr) minmax(0,1fr)}}
 .stale{color:var(--red);font-size:15px;margin:10px 0 0}
 details summary{cursor:pointer;font-size:22px;font-weight:800;font-stretch:112%}
 details[open] summary{margin-bottom:12px}
@@ -93,6 +106,7 @@ td.n{font-weight:800;font-stretch:112%;font-size:18px}
   <h2>今天要催的</h2>
   <p class="note">已逾期、版本晚于承诺、发版临近进度没跟上，以及 7 天内版本往后挪过的。</p>
   <ul class="urge" id="urge"></ul>
+  <p class="note" id="ehint" style="margin:12px 0 0"></p>
  </div>
 </section>
 
@@ -141,7 +155,32 @@ const EARLY=['需求确认','产品完善中','等待评审','等待排期处理
 const LV={bad:'赶不上',warn:'有风险',watch:'需关注',ok:'正常',done:'已上线'};
 // 新流程的需求状态可能是空的,按当前节点推断走到哪一步
 const stage=x=>x.s||(/开发/.test(x.nd)?'开发中':/测试/.test(x.nd)?'测试中':'');
-const D=DATA.rows.map(x=>{
+
+// —— 网页上的修改:存在私有仓库 issue-board 的 data/promise-edits.json,钥匙和「售后问题跟进」共用(同一域名)
+// 每条 {pr,pd,vd,why,at,base};生成网页时已经并进 rows 的(ed.at 相同)不再重复盖
+const FILE='data/promise-edits.json';
+let auth=null;try{auth=JSON.parse(localStorage.getItem('issueboard.key')||'null')}catch{}
+let edits={},open=null,busy=false,D=[];
+const enc=t=>{let o='';for(const c of new TextEncoder().encode(t))o+=String.fromCharCode(c);return btoa(o)};
+const dec=t=>new TextDecoder().decode(Uint8Array.from(atob(t.replace(/\s/g,'')),c=>c.charCodeAt(0)));
+const ERR={net:'连不上 GitHub，检查一下网络再点保存。',key:'钥匙失效了，去「售后问题跟进」换一把新的。',repo:'钥匙打不开 issue-board 仓库。',deny:'GitHub 拒绝了：钥匙没有写权限，或者操作太频繁。',conflict:'刚被别处改过，再点一次保存。'};
+async function gh(method,body){
+ let r;try{r=await fetch(`https://api.github.com/repos/${auth.repo}/contents/${FILE}`,{method,cache:'no-store',signal:AbortSignal.timeout(20000),headers:{Authorization:'Bearer '+auth.key,Accept:'application/vnd.github+json','X-GitHub-Api-Version':'2022-11-28'},body:body&&JSON.stringify(body)})}catch{throw'net'}
+ if(r.ok)return r.json();
+ throw r.status===401?'key':r.status===409||r.status===422?'conflict':r.status===404?'repo':r.status===403?'deny':'net';
+}
+async function load(){const j=await gh('GET');edits=JSON.parse(dec(j.content)).edits||{};return j.sha}
+const now=()=>new Date().toLocaleString('sv-SE',{timeZone:'Asia/Shanghai'}).slice(0,19);
+const same=(a,b)=>!!a&&!!b&&a.s===b.s&&a.nd===b.nd&&a.vd===b.vd;
+
+function judge(row){
+ const x={...row,cvd:row.vd,base:{s:row.s,nd:row.nd,vd:row.vd}},e=edits[x.id];
+ if(e&&e.at>(x.ed?.at||'')){
+  if(e.pd&&e.pd!==x.pd)x.hist=[...(x.hist||[]),{pr:x.pr,pd:x.pd,at:e.at.slice(0,10)}];
+  if(e.pd)x.pd=e.pd;if(e.pr)x.pr=e.pr;x.ed=e;
+ }
+ const ed=x.ed;
+ if(ed?.vd&&ed.base?.vd===x.cvd)x.vd=ed.vd; // 项目中心的发布日变了,手改的就作废
  const r=[],add=(l,w)=>r.push([l,w]);
  const p=day(x.pd),v=x.vd?day(x.vd):null,left=(v===null?p:Math.min(v,p))-T;
  if(x.s==='已发布')return{...x,lv:'done',why:[]};
@@ -159,43 +198,98 @@ const D=DATA.rows.map(x=>{
    else if(st==='开发完成'){if(left<=5)add('warn',`${w}${d}，还没开始测试`)}
    else if(st==='测试中'&&left<=3){const dev=x.nd.split('、').filter(n=>n.includes('开发'));add('warn',`${w}${d}，还在测试`+(dev.length?`，${dev.join('、')}也没结束`:''))}
   }
-  if(x.mv&&x.vd&&day(x.vd)>day(x.mv.fd)&&T-day(x.mv.d)<=7)add('warn',`${md(x.mv.d)} 版本从 ${md(x.mv.fd)} 挪到 ${md(x.vd)}`);
+  if(x.mv&&x.vd===x.cvd&&x.vd&&day(x.vd)>day(x.mv.fd)&&T-day(x.mv.d)<=7)add('warn',`${md(x.mv.d)} 版本从 ${md(x.mv.fd)} 挪到 ${md(x.vd)}`);
  }
- const lv=['bad','warn','watch'].find(l=>r.some(a=>a[0]===l))||'ok';
- return{...x,lv,why:r.map(a=>a[1])};
-});
-const by=(a,b)=>a.pd.localeCompare(b.pd)||(a.vd||'9').localeCompare(b.vd||'9');
-const live=D.filter(x=>x.lv!=='done').sort(by),done=D.filter(x=>x.lv==='done').sort((a,b)=>b.vd.localeCompare(a.vd));
-const cnt=k=>live.filter(x=>x.lv===k).length;
-const urge=live.filter(x=>x.lv==='bad'||x.lv==='warn').sort((a,b)=>(a.lv==='bad'?0:1)-(b.lv==='bad'?0:1)||by(a,b));
+ x.lv=['bad','warn','watch'].find(l=>r.some(a=>a[0]===l))||'ok';
+ x.auto=r.map(a=>a[1]);x.why=x.auto;x.note='';
+ // 手写的情况:项目中心进度没变就一直用它;变了就回到自动判断,原话留在下面
+ if(ed?.why){
+  if(same(ed.base,x.base)){
+   x.why=[ed.why];x.mine=true;
+   const j=x.jd;
+   if(j&&j.at>=ed.at&&same(j.base,x.base)){x.lv=j.lv;if(j.why)x.why=[ed.why,j.why];x.note=`${ed.at.slice(5,16)} 改，已重跑`}
+   else x.note=`${ed.at.slice(5,16)} 改，还没重跑`;
+  }else x.note=`${ed.at.slice(5,16)} 写过：${ed.why}（之后项目中心进度变了）`;
+ }
+ return x;
+}
+
 const url=id=>'https://jindu.taiduobao.com/spaces/syb/items/'+encodeURIComponent(id);
 const link=(id,t)=>`<a class="lk" href="${url(id)}" target="_blank" rel="noopener noreferrer">${esc(t)}</a>`;
+const by=(a,b)=>a.pd.localeCompare(b.pd)||(a.vd||'9').localeCompare(b.vd||'9');
 const tag=x=>x.n?`${esc(x.src)} ${esc(x.n)}`:esc(x.src);
+const sum=x=>`<span class="why">${x.why.map(esc).join('；')||'按计划'}</span><small>承诺 ${esc(x.pr)} · ${esc(x.v||'未排版本')}${x.vd?' '+md(x.vd)+' 发布':''}${x.vd!==x.cvd?`（手改，项目中心是 ${md(x.cvd)||'空'}）`:''}${x.note?`<br>${esc(x.note)}`:''}</small>`;
+const form=x=>`<form class="efm" data-id="${esc(x.id)}">
+ <label class="full">情况<textarea name="why" placeholder="清空就恢复自动判断">${esc(x.why.join('；'))}</textarea></label>
+ <label>承诺日期<input type="date" name="pd" required value="${esc(x.pd)}"></label>
+ <label>承诺写法<input name="pr" value="${esc(x.pr)}"></label>
+ <label>发布日<input type="date" name="vd" value="${esc(x.vd)}"></label>
+ <div class="full act"><button class="main">保存</button><button type="button" data-no>取消</button><span>网页是公开的，别写门店名和客户名</span></div>
+ <div class="full msg" role="alert"></div></form>`;
 
-$('h1').textContent=urge.length?`${live.length} 条承诺没上线，今天要催 ${urge.length} 条`:`${live.length} 条承诺没上线，今天没有要催的`;
-$('meta').textContent=`今天 ${TODAY} · 项目中心数据 ${DATA.snap}`;
-const age=T-day(DATA.snap);
-if(age>=2){$('stale').hidden=false;$('stale').textContent=`项目中心数据已经 ${age} 天没更新，进度可能不准。`}
-$('figs').innerHTML=[['r',cnt('bad'),'赶不上'],['a',cnt('warn'),'有风险'],['a',cnt('watch'),'需关注'],['',cnt('ok'),'按计划'],['',done.length,'已上线']]
- .filter(f=>f[1]).map(([c,v,l])=>`<div class="fig ${c}"><b>${v}</b><span>${l}</span></div>`).join('');
+function render(){
+ D=DATA.rows.map(judge);
+ const live=D.filter(x=>x.lv!=='done').sort(by),done=D.filter(x=>x.lv==='done').sort((a,b)=>b.vd.localeCompare(a.vd));
+ const cnt=k=>live.filter(x=>x.lv===k).length;
+ const urge=live.filter(x=>x.lv==='bad'||x.lv==='warn').sort((a,b)=>(a.lv==='bad'?0:1)-(b.lv==='bad'?0:1)||by(a,b));
+ $('h1').textContent=urge.length?`${live.length} 条承诺没上线，今天要催 ${urge.length} 条`:`${live.length} 条承诺没上线，今天没有要催的`;
+ $('meta').textContent=`今天 ${TODAY} · 项目中心数据 ${DATA.snap}`;
+ const age=T-day(DATA.snap);
+ if(age>=2){$('stale').hidden=false;$('stale').textContent=`项目中心数据已经 ${age} 天没更新，进度可能不准。`}
+ $('figs').innerHTML=[['r',cnt('bad'),'赶不上'],['a',cnt('warn'),'有风险'],['a',cnt('watch'),'需关注'],['',cnt('ok'),'按计划'],['',done.length,'已上线']]
+  .filter(f=>f[1]).map(([c,v,l])=>`<div class="fig ${c}"><b>${v}</b><span>${l}</span></div>`).join('');
 
-$('urge').innerHTML=urge.map(x=>`<li class="${x.lv}"><div><b>${link(x.id,x.t)}</b><small>${tag(x)} · ${esc(x.id)} · 产品 ${esc(x.p||'未填')}</small></div><div><span class="why">${x.why.map(esc).join('；')}</span><small>承诺 ${esc(x.pr)} · ${esc(x.v||'未排版本')}${x.vd?' '+md(x.vd)+' 发布':''}</small></div></li>`).join('')||'<li><div>都在计划内。</div></li>';
+ const li=x=>`<li class="${x.lv}${x.mine?' mine':''}"><div><b>${link(x.id,x.t)}</b><small>${tag(x)} · ${esc(x.id)} · 产品 ${esc(x.p||'未填')}</small></div><div>${open===x.id?form(x):auth?`<button type="button" class="ed" data-ed="${esc(x.id)}">${sum(x)}</button>`:sum(x)}</div></li>`;
+ // 改过、但已经不用催的也留在下面,方便再改回去
+ const kept=live.filter(x=>!urge.includes(x)&&(x.id===open||x.mine||x.vd!==x.cvd||edits[x.id]?.at.slice(0,10)===TODAY));
+ $('urge').innerHTML=(urge.map(li).join('')||'<li><div>都在计划内。</div></li>')+(kept.length?`<li><small>改过之后不用催的</small></li>`+kept.map(li).join(''):'');
 
-const ends=live.flatMap(x=>[x.pd,x.vd]).filter(Boolean).map(day);
-const A=T,B=Math.max(T+14,...ends),pct=s=>Math.max(0,Math.min(100,(day(s)-A)/(B-A)*100));
-const ticks=[];
-for(const s of [...new Set(live.flatMap(x=>[x.vd,x.pd]))].filter(s=>s&&day(s)>=A).sort())if(!ticks.length||pct(s)-pct(ticks[ticks.length-1])>=9)ticks.push(s);
-if(!ticks.length)ticks.push(iso(B));
-$('tl').innerHTML=`<div class="axis"><div>今天 ${md(TODAY)}</div><div class="ticks">${ticks.map(t=>`<i style="left:${pct(t)}%">${md(t)}</i>`).join('')}</div></div>`+
- live.map(x=>`<div class="row ${x.lv}"><div class="lab">${link(x.id,x.t)}<small>${esc(x.v||'未排版本')} · ${esc(x.nd||x.s)}</small></div><div class="trk">`+
-  (x.vd?`<div class="bar" style="width:${pct(x.vd)}%"></div><div class="dot" style="left:${pct(x.vd)}%"></div>`:`<span class="none">未排版本</span>`)+
-  `<div class="pr${pct(x.pd)>80?' end':''}" style="left:${pct(x.pd)}%" data-t="${esc(x.pr)}"></div></div></div>`).join('');
+ const ends=live.flatMap(x=>[x.pd,x.vd]).filter(Boolean).map(day);
+ const A=T,B=Math.max(T+14,...ends),pct=s=>Math.max(0,Math.min(100,(day(s)-A)/(B-A)*100));
+ const ticks=[];
+ for(const s of [...new Set(live.flatMap(x=>[x.vd,x.pd]))].filter(s=>s&&day(s)>=A).sort())if(!ticks.length||pct(s)-pct(ticks[ticks.length-1])>=9)ticks.push(s);
+ if(!ticks.length)ticks.push(iso(B));
+ $('tl').innerHTML=`<div class="axis"><div>今天 ${md(TODAY)}</div><div class="ticks">${ticks.map(t=>`<i style="left:${pct(t)}%">${md(t)}</i>`).join('')}</div></div>`+
+  live.map(x=>`<div class="row ${x.lv}"><div class="lab">${link(x.id,x.t)}<small>${esc(x.v||'未排版本')} · ${esc(x.nd||x.s)}</small></div><div class="trk">`+
+   (x.vd?`<div class="bar" style="width:${pct(x.vd)}%"></div><div class="dot" style="left:${pct(x.vd)}%"></div>`:`<span class="none">未排版本</span>`)+
+   `<div class="pr${pct(x.pd)>80?' end':''}" style="left:${pct(x.pd)}%" data-t="${esc(x.pr)}"></div></div></div>`).join('');
 
-const table=L=>'<thead><tr><th>来源</th><th>需求</th><th>产品</th><th>承诺</th><th>版本</th><th>项目中心</th><th>判断</th><th>催办记录</th></tr></thead><tbody>'+
- L.map(x=>`<tr><td>${tag(x)}</td><td>${link(x.id,x.t)}</td><td>${esc(x.p||'未填')}</td><td>${esc(x.pr)}${(x.hist||[]).map(h=>`<br><span class="cb">原${esc(h.pr)}，${md(h.at)} 改</span>`).join('')}</td><td>${esc(x.v||'未排版本')}${x.vd?'<br>'+md(x.vd):''}</td><td>${esc(x.id)}<br>${esc([x.s===null?'找不到':x.s,x.nd].filter(Boolean).join(' / '))}${x.old?`<br><span class="cb">这次没查到，用的是 ${esc(x.old)} 的数据</span>`:''}</td><td><span class="tag ${x.lv==='done'?'ok':x.lv}">${LV[x.lv]}</span>${x.why.length?'<br>'+x.why.map(esc).join('<br>'):''}</td><td class="cb">${(x.cb||[]).map(esc).join('<br>')||'—'}</td></tr>`).join('')+'</tbody>';
-$('tb').innerHTML=table(live);
-if(done.length){$('donesum').textContent=`已上线 ${done.length} 条`;$('tbdone').innerHTML=table(done)}else $('donebox').remove();
+ const table=L=>'<thead><tr><th>来源</th><th>需求</th><th>产品</th><th>承诺</th><th>版本</th><th>项目中心</th><th>判断</th><th>催办记录</th></tr></thead><tbody>'+
+  L.map(x=>`<tr><td>${tag(x)}</td><td>${link(x.id,x.t)}</td><td>${esc(x.p||'未填')}</td><td>${esc(x.pr)}${(x.hist||[]).map(h=>`<br><span class="cb">原${esc(h.pr)}，${md(h.at)} 改</span>`).join('')}</td><td>${esc(x.v||'未排版本')}${x.vd?'<br>'+md(x.vd):''}</td><td>${esc(x.id)}<br>${esc([x.s===null?'找不到':x.s,x.nd].filter(Boolean).join(' / '))}${x.old?`<br><span class="cb">这次没查到，用的是 ${esc(x.old)} 的数据</span>`:''}</td><td><span class="tag ${x.lv==='done'?'ok':x.lv}">${LV[x.lv]}</span>${x.why.length?'<br>'+x.why.map(esc).join('<br>'):''}</td><td class="cb">${(x.cb||[]).map(esc).join('<br>')||'—'}</td></tr>`).join('')+'</tbody>';
+ $('tb').innerHTML=table(live);
+ $('donebox').hidden=!done.length;
+ if(done.length){$('donesum').textContent=`已上线 ${done.length} 条`;$('tbdone').innerHTML=table(done)}
+}
+
+$('urge').addEventListener('click',ev=>{
+ const b=ev.target.closest('[data-ed]');
+ if(b){open=b.dataset.ed;render();$('urge').querySelector('textarea').focus()}
+ else if(ev.target.closest('[data-no]')&&!busy){open=null;render()}
+});
+$('urge').addEventListener('submit',async ev=>{
+ ev.preventDefault();if(busy)return;
+ const f=ev.target,x=D.find(d=>d.id===f.dataset.id),val=k=>f.elements[k].value.trim(),msg=f.querySelector('.msg'),btn=f.querySelector('.main');
+ const pd=val('pd');if(!pd){msg.textContent='承诺日期不能空。';return}
+ let pr=val('pr'),why=val('why'),vd=val('vd');
+ if(!pr||(pd!==x.pd&&pr===x.pr))pr=`${+pd.slice(5,7)}-${pd.slice(8)}`; // 只改了日期,写法跟着变
+ if(why===x.auto.join('；'))why='';
+ else if(x.mine&&why===x.why.join('；'))why=x.ed.why;
+ if(vd===x.cvd)vd='';
+ const e={pr,pd,vd,why,at:now(),base:x.base};
+ busy=true;btn.disabled=true;btn.textContent='保存中';msg.textContent='';
+ try{
+  for(let i=0;;i++){
+   const sha=await load(),next={...edits,[x.id]:e};
+   try{await gh('PUT',{message:'承诺页编辑 '+x.id,content:enc(JSON.stringify({edits:next},null,1)+'\n'),sha});edits=next;break}
+   catch(c){if(c!=='conflict'||i>2)throw c}
+  }
+  open=null;busy=false;render();
+ }catch(c){busy=false;btn.disabled=false;btn.textContent='保存';msg.textContent='没存进去。'+(ERR[c]||ERR.net)}
+});
+$('ehint').innerHTML=auth?'':'要在这里直接改，先在这台设备打开<a class="lk" href="https://yamazaki36.github.io/issue-board-web/">售后问题跟进</a>连接一次，再回来刷新。';
 if(DATA.outside.length)$('outside').innerHTML=DATA.outside.map(s=>`<li>${esc(s).replace(/syb-\d+/g,i=>link(i,i))}</li>`).join('');else $('outbox').remove();
+render();
+if(auth)load().then(()=>{if(!open)render()}).catch(c=>{$('ehint').textContent='没读到最新的修改。'+(ERR[c]||ERR.net)});
 }
 </script>
 </body>
