@@ -56,7 +56,7 @@ h2{font-size:22px;font-weight:800;font-stretch:112%;margin:0 0 6px}
 .lk{color:inherit;text-decoration:underline;text-decoration-color:var(--mut);text-decoration-thickness:1px;text-underline-offset:4px}
 .lk:hover,.lk:focus-visible{text-decoration-color:currentColor;text-decoration-thickness:2px}
 .urge{list-style:none;margin:0;padding:0;border-top:2px solid var(--ink)}
-.urge li{display:grid;grid-template-columns:5.5em minmax(0,1fr) minmax(0,1.1fr);gap:4px 24px;padding:14px 0;border-bottom:1px solid var(--line)}
+.urge li{display:grid;grid-template-columns:5.5em 5em minmax(0,1fr) minmax(0,1.1fr);gap:4px 24px;padding:14px 0;border-bottom:1px solid var(--line)}
 .urge b{font-weight:800}.urge small{display:block;color:var(--mut);font-size:14px}
 .urge .why{color:var(--amb)}.urge .bad .why{color:var(--red)}
 .urge .ed{margin:-6px -8px;padding:6px 8px;border:0;background:none;font:inherit;color:inherit;text-align:start;display:block;width:calc(100% + 16px);cursor:pointer}
@@ -87,7 +87,9 @@ button.src{cursor:pointer}button.src:hover,button.src:focus-visible{background:v
 details summary{cursor:pointer;font-size:22px;font-weight:800;font-stretch:112%}
 details[open] summary{margin-bottom:12px}
 .urge .whole{grid-column:1/-1}
-@media(max-width:640px){.urge li{grid-template-columns:4.6em minmax(0,1fr);column-gap:12px}.urge li>div:nth-child(3){grid-column:2}.urge li:has(.efm)>div:nth-child(3){grid-column:1/-1}}
+@media(max-width:640px){.urge li{grid-template-columns:4.6em minmax(0,1fr);column-gap:12px}.urge li>div:nth-child(2){grid-area:2/1}.urge li>div:nth-child(3){grid-area:1/2}.urge li>div:nth-child(4){grid-area:2/2}.urge li:has(.efm)>div:nth-child(4){grid-area:3/1/auto/-1}}
+.lf{white-space:nowrap;line-height:1.3}.lf b{font-size:22px;font-weight:800;font-stretch:112%}.lf small{display:block;color:var(--mut);font-size:13px}
+td .lf b{font-size:17px}.lf.over{color:var(--red)}
 /* table */
 .scroll{overflow-x:auto}
 table{width:100%;border-collapse:collapse;font-size:15px}
@@ -184,6 +186,11 @@ const stage=x=>x.s||(/开发/.test(x.nd)?'开发中':/测试/.test(x.nd)?'测试
 
 const same=(a,b)=>!!a&&!!b&&a.s===b.s&&a.nd===b.nd&&a.vd===b.vd;
 
+// 剩余天数:单独一列,每天自动算;不写进情况文字里
+const remain=(p,v)=>{const[n,l]=p<T?[T-p,'已逾期']:v===null?[p-T,'离承诺']:v<T?[T-v,'发版日已过']:[v-T,'离发版'];return{n,l}};
+// 以前手写的情况里带着「离发版只剩 N 天」的,显示时去掉
+const noDays=t=>t.replace(/离(发版|承诺日?)(只剩|还有|还剩)?\s*\d+\s*天[，,；;。]?\s*/g,'')||t;
+
 function judge(row){
  const x={...row,cvd:row.vd,base:{s:row.s,nd:row.nd,vd:row.vd}},e=edits[x.id];
  if(e&&e.at>(x.ed?.at||'')){
@@ -196,21 +203,22 @@ function judge(row){
  if(ed?.vd&&ed.base?.vd===x.cvd)x.vd=ed.vd; // 项目中心的发布日变了,手改的就作废
  const r=[],add=(l,w)=>r.push([l,w]);
  const p=day(x.pd),v=x.vd?day(x.vd):null,left=(v===null?p:Math.min(v,p))-T;
+ x.left=remain(p,v);
  if(x.s==='已发布')return{...x,lv:'done',why:[]};
  if(x.s===null)add('bad','项目中心找不到这条需求');
  if(x.s==='已终止')add('bad','项目中心里已终止');
  else{
-  if(p<T)add('bad',`已逾期 ${T-p} 天`);
+  if(p<T)add('bad','已过承诺日，还没上线');
   if(v===null)add(p-T<=14?'warn':'watch','还没排版本');
   else if(v>p)add('bad',`版本比承诺晚 ${v-p} 天`);
   else if(v<T)add('bad',`版本日 ${md(x.vd)} 已过，还没发布`);
   else if(v===p)add('watch','发布日就是承诺日，没有缓冲');
   if(x.s!==null&&left>=0){
-   const st=stage(x),d=left?`只剩 ${left} 天`:'就是今天',w=v===null?'离承诺日':'离发版';
-   if(EARLY.includes(st)){if(left<=21)add('warn',`${w}${d}，还没进开发（${x.nd||x.s}）`)}
-   else if(st==='开发中'){if(left<=5)add('warn',`${w}${d}，还在开发`)}
-   else if(st==='开发完成'){if(left<=5)add('warn',`${w}${d}，还没开始测试`)}
-   else if(st==='测试中'&&left<=3){const dev=x.nd.split('、').filter(n=>n.includes('开发'));add('warn',`${w}${d}，还在测试`+(dev.length?`，${dev.join('、')}也没结束`:''))}
+   const st=stage(x);
+   if(EARLY.includes(st)){if(left<=21)add('warn',`还没进开发（${x.nd||x.s}）`)}
+   else if(st==='开发中'){if(left<=5)add('warn','临近发版，还在开发')}
+   else if(st==='开发完成'){if(left<=5)add('warn','临近发版，还没开始测试')}
+   else if(st==='测试中'&&left<=3){const dev=x.nd.split('、').filter(n=>n.includes('开发'));add('warn','临近发版，还在测试'+(dev.length?`，${dev.join('、')}也没结束`:''))}
   }
   if(x.mv&&x.vd===x.cvd&&x.vd&&day(x.vd)>day(x.mv.fd)&&T-day(x.mv.d)<=7)add('warn',`${md(x.mv.d)} 版本从 ${md(x.mv.fd)} 挪到 ${md(x.vd)}`);
  }
@@ -219,11 +227,11 @@ function judge(row){
  // 手写的情况:项目中心进度没变就一直用它;变了就回到自动判断,原话留在下面
  if(ed?.why){
   if(same(ed.base,x.base)){
-   x.why=[ed.why];x.mine=true;
+   x.why=[noDays(ed.why)];x.mine=true;
    const j=x.jd;
-   if(j&&j.at>=ed.at&&same(j.base,x.base)){x.lv=j.lv;if(j.why)x.why=[ed.why,j.why];x.note=`${ed.at.slice(5,16)} 改，已重跑`}
+   if(j&&j.at>=ed.at&&same(j.base,x.base)){x.lv=j.lv;if(j.why)x.why=[noDays(ed.why),j.why];x.note=`${ed.at.slice(5,16)} 改，已重跑`}
    else x.note=`${ed.at.slice(5,16)} 改，还没重跑`;
-  }else x.note=`${ed.at.slice(5,16)} 写过：${ed.why}（之后项目中心进度变了）`;
+  }else x.note=`${ed.at.slice(5,16)} 写过：${noDays(ed.why)}（之后项目中心进度变了）`;
  }
  return x;
 }
@@ -261,6 +269,7 @@ const now=()=>new Date().toLocaleString('sv-SE',{timeZone:'Asia/Shanghai'}).slic
 const url=id=>'https://jindu.taiduobao.com/spaces/syb/items/'+encodeURIComponent(id);
 const link=(id,t)=>`<a class="lk" href="${url(id)}" target="_blank" rel="noopener noreferrer">${esc(t)}</a>`;
 const tag=x=>{const t=esc(x.src)+(x.n&&x.src==='KK'?' '+esc(x.n):'');return auth?`<button type="button" class="src" data-src="${esc(x.id)}" title="改需求来源">${t}</button>`:`<span class="src">${t}</span>`};
+const lf=x=>x.lv==='done'?'':`<div class="lf${/已/.test(x.left.l)?' over':''}"><b>${x.left.n?x.left.n+' 天':'今天'}</b><small>${x.left.n?x.left.l:x.left.l.slice(1)}</small></div>`;
 const sum=x=>`<span class="why">${x.why.map(esc).join('；')||'按计划'}</span><small>承诺 ${esc(x.pr)} · ${esc(x.v||'未排版本')}${x.vd?' '+md(x.vd)+' 发布':''}${x.vd!==x.cvd?`（手改，项目中心是 ${md(x.cvd)||'空'}）`:''}${x.note?`<br>${esc(x.note)}`:''}</small>`;
 const form=x=>`<form class="efm" data-id="${esc(x.id)}">
  <label class="full">情况<textarea name="why" placeholder="清空就恢复自动判断">${esc(x.why.join('；'))}</textarea></label>
@@ -282,7 +291,7 @@ function render(){
  $('figs').innerHTML=[['r',cnt('bad'),'赶不上'],['a',cnt('warn'),'有风险'],['a',cnt('watch'),'需关注'],['',cnt('ok'),'按计划'],['',done.length,'已上线']]
   .filter(f=>f[1]).map(([c,v,l])=>`<div class="fig ${c}"><b>${v}</b><span>${l}</span></div>`).join('');
 
- const li=x=>`<li class="${x.lv}${x.mine?' mine':''}"><div>${tag(x)}</div><div><b>${link(x.id,x.t)}</b><small>产品 ${esc(x.p||'未填')}</small></div><div>${open===x.id?form(x):auth?`<button type="button" class="ed" data-ed="${esc(x.id)}">${sum(x)}</button>`:sum(x)}</div></li>`;
+ const li=x=>`<li class="${x.lv}${x.mine?' mine':''}"><div>${tag(x)}</div><div>${lf(x)}</div><div><b>${link(x.id,x.t)}</b><small>产品 ${esc(x.p||'未填')}</small></div><div>${open===x.id?form(x):auth?`<button type="button" class="ed" data-ed="${esc(x.id)}">${sum(x)}</button>`:sum(x)}</div></li>`;
  // 改过、但已经不用催的也留在下面,方便再改回去
  const kept=live.filter(x=>!urge.includes(x)&&(x.id===open||x.mine||x.vd!==x.cvd||edits[x.id]?.at.slice(0,10)===TODAY));
  $('urge').innerHTML=(urge.map(li).join('')||'<li><div class="whole">都在计划内。</div></li>')+(kept.length?`<li><small class="whole">改过之后不用催的</small></li>`+kept.map(li).join(''):'');
@@ -297,8 +306,8 @@ function render(){
    (x.vd?`<div class="bar" style="width:${pct(x.vd)}%"></div><div class="dot" style="left:${pct(x.vd)}%"></div>`:`<span class="none">未排版本</span>`)+
    `<div class="pr${pct(x.pd)>80?' end':''}" style="left:${pct(x.pd)}%" data-t="${esc(x.pr)}"></div></div></div>`).join('');
 
- const table=L=>'<thead><tr><th>来源</th><th>需求</th><th>产品</th><th>承诺</th><th>版本</th><th>项目中心</th><th>判断</th><th>催办记录</th></tr></thead><tbody>'+
-  L.map(x=>`<tr><td>${tag(x)}</td><td>${link(x.id,x.t)}</td><td>${esc(x.p||'未填')}</td><td>${esc(x.pr)}${(x.hist||[]).map(h=>`<br><span class="cb">原${esc(h.pr)}，${md(h.at)} 改</span>`).join('')}</td><td>${esc(x.v||'未排版本')}${x.vd?'<br>'+md(x.vd):''}</td><td>${esc([x.s===null?'找不到':x.s,x.nd].filter(Boolean).join(' / '))}${x.old?`<br><span class="cb">这次没查到，用的是 ${esc(x.old)} 的数据</span>`:''}</td><td><span class="tag ${x.lv==='done'?'ok':x.lv}">${LV[x.lv]}</span>${x.why.length?'<br>'+x.why.map(esc).join('<br>'):''}</td><td class="cb">${auth?`<button type="button" class="cbe" data-cb="${esc(x.id)}">${(x.cb||[]).map(esc).join('<br>')}</button>`:(x.cb||[]).map(esc).join('<br>')||'—'}</td></tr>`).join('')+'</tbody>';
+ const table=L=>'<thead><tr><th>来源</th><th>需求</th><th>产品</th><th>承诺</th><th>版本</th><th>剩余</th><th>项目中心</th><th>判断</th><th>催办记录</th></tr></thead><tbody>'+
+  L.map(x=>`<tr><td>${tag(x)}</td><td>${link(x.id,x.t)}</td><td>${esc(x.p||'未填')}</td><td>${esc(x.pr)}${(x.hist||[]).map(h=>`<br><span class="cb">原${esc(h.pr)}，${md(h.at)} 改</span>`).join('')}</td><td>${esc(x.v||'未排版本')}${x.vd?'<br>'+md(x.vd):''}</td><td>${lf(x)}</td><td>${esc([x.s===null?'找不到':x.s,x.nd].filter(Boolean).join(' / '))}${x.old?`<br><span class="cb">这次没查到，用的是 ${esc(x.old)} 的数据</span>`:''}</td><td><span class="tag ${x.lv==='done'?'ok':x.lv}">${LV[x.lv]}</span>${x.why.length?'<br>'+x.why.map(esc).join('<br>'):''}</td><td class="cb">${auth?`<button type="button" class="cbe" data-cb="${esc(x.id)}">${(x.cb||[]).map(esc).join('<br>')}</button>`:(x.cb||[]).map(esc).join('<br>')||'—'}</td></tr>`).join('')+'</tbody>';
  $('tb').innerHTML=table(live);
  $('donebox').hidden=!done.length;
  if(done.length){$('donesum').textContent=`已上线 ${done.length} 条`;$('tbdone').innerHTML=table(done)}
