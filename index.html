@@ -61,7 +61,10 @@ h2{font-size:22px;font-weight:800;font-stretch:112%;margin:0 0 6px}
 .urge .why{color:var(--amb)}.urge .bad .why{color:var(--red)}
 .urge .ed{margin:-6px -8px;padding:6px 8px;border:0;background:none;font:inherit;color:inherit;text-align:start;display:block;width:calc(100% + 16px);cursor:pointer}
 .urge .ed:hover,.urge .ed:focus-visible{background:var(--soft)}
-.urge .ed::after{content:"点这里改";font-size:13px;color:var(--mut);text-decoration:underline;text-underline-offset:3px}
+.acts{display:flex;flex-wrap:wrap;gap:0 16px;align-items:baseline;font-size:13px;color:var(--mut)}
+.acts button{margin:0 -4px;padding:4px;border:0;background:none;font:inherit;color:inherit;text-decoration:underline;text-underline-offset:3px;cursor:pointer}
+.acts button:hover,.acts button:focus-visible{background:var(--soft);color:var(--ink)}.acts button:disabled{opacity:.5}.acts .msg{color:var(--red)}
+.urge li.off .why{color:var(--mut)}
 .urge .ok .why{color:var(--mut)}.urge .mine .why{color:inherit}
 @media(min-width:601px){.stack td:nth-child(3){white-space:nowrap}}
 .src{display:inline-block;font:inherit;font-size:13px;line-height:1.5;padding:0 7px;border:1.5px solid var(--mut);border-radius:0;background:none;color:var(--ink);white-space:nowrap}
@@ -180,7 +183,7 @@ const $=i=>document.getElementById(i);
 const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'})[c]);
 const iso=n=>new Date(n*864e5).toISOString().slice(0,10);
 // 按北京时间算今天,所以就算当天没更新,逾期和剩余天数也是对的
-// 判断规则:网页和每日提醒(build.py)共用这一份。用到的外部变量:T=今天(天数)、edits/srcs/cbs/prods=网页上还没并进来的修改
+// 判断规则:网页和每日提醒(build.py)共用这一份。用到的外部变量:T=今天(天数)、edits/srcs/cbs/prods/syncs=网页上还没并进来的修改
 const day=s=>{const[y,m,d]=s.slice(0,10).split('-').map(Number);return Date.UTC(y,m-1,d)/864e5};
 const md=s=>s?s.slice(5):'';
 // 走到哪一步(st)由 flow_nodes.py 按流程节点算好:early 没进开发 / dev / wait 等测试 / test / ready 测完 / done 已上线 / stop 终止 / gone 找不到 / ? 没查过
@@ -241,6 +244,17 @@ function judge(row){
    else x.note=`${ed.at.slice(5,16)} 改，还没重跑`;
   }else x.note=`${ed.at.slice(5,16)} 写过：${noDays(ed.why)}（之后项目中心进度变了）`;
  }
+ // 催过了:就是催办记录里「MM-DD 催过」开头的一行,最后一次算数
+ x.ug=(x.cb||[]).map(l=>/^(\d\d-\d\d) 催过/.exec(l)?.[1]).filter(Boolean).pop()||'';
+ x.did=x.ug===new Date(T*864e5).toISOString().slice(5,10);
+ // 已同步,不用催:发布日/承诺日变了、过了发布日还没上线、临近发版进度没跟上、终止或找不到,都自动回来催
+ const near=x.auto.some(w=>w.startsWith('临近发版')),over=x.st==='stop'?'项目中心里已终止':x.st==='gone'?'项目中心找不到了':day(x.vd||x.pd)<T?`过了${x.vd?'发布日':'承诺日'}还没上线`:'';
+ x.syb={vd:x.vd,pd:x.pd,near};x.can=!over;
+ const sn=syncs[x.id],sy=sn&&sn.at>(x.sy?.at||'')?sn:x.sy;
+ if(sy?.v&&(x.lv==='bad'||x.lv==='warn')){
+  const b=sy.base,back=over||(b.vd!==x.vd?`发布日从 ${md(b.vd)||'空'} 变成 ${md(x.vd)||'空'}`:b.pd!==x.pd?'承诺日期改了':near&&!b.near?'临近发版，进度没跟上':'');
+  if(back)x.back=`${sy.at.slice(5,10)} 标过已同步，但${back}`;else x.sync=sy.at.slice(5,10);
+ }
  return x;
 }
 
@@ -253,7 +267,7 @@ const LV={bad:'赶不上',warn:'有风险',watch:'需关注',ok:'正常',done:'�
 // 每条 {pr,pd,vd,why,at,base};生成网页时已经并进 rows 的(ed.at 相同)不再重复盖
 const FILE='data/promise-edits.json';
 let auth=null;try{auth=JSON.parse(localStorage.getItem('issueboard.key')||'null')}catch{}
-let edits={},srcs={},cbs={},prods={},open=null,busy=false,D=[];
+let edits={},srcs={},cbs={},prods={},syncs={},raw={},open=null,busy=false,D=[];
 const enc=t=>{let o='';for(const c of new TextEncoder().encode(t))o+=String.fromCharCode(c);return btoa(o)};
 const dec=t=>new TextDecoder().decode(Uint8Array.from(atob(t.replace(/\s/g,'')),c=>c.charCodeAt(0)));
 const ERR={net:'连不上 GitHub，检查一下网络再点保存。',key:'钥匙失效了，去「售后问题跟进」换一把新的。',repo:'钥匙打不开 issue-board 仓库。',deny:'GitHub 拒绝了：钥匙没有写权限，或者操作太频繁。',conflict:'刚被别处改过，再点一次保存。'};
@@ -262,12 +276,12 @@ async function gh(method,body){
  if(r.ok)return r.json();
  throw r.status===401?'key':r.status===409||r.status===422?'conflict':r.status===404?'repo':r.status===403?'deny':'net';
 }
-async function load(){const j=await gh('GET'),d=JSON.parse(dec(j.content));edits=d.edits||{};srcs=d.src||{};cbs=d.cb||{};prods=d.p||{};return j.sha}
-// 先读最新的再改再存;被别处抢先就重来。change 收到 {edits,src,cb,p} 直接改
+async function load(){const j=await gh('GET'),d=JSON.parse(dec(j.content));raw=d;edits=d.edits||{};srcs=d.src||{};cbs=d.cb||{};prods=d.p||{};syncs=d.sy||{};return j.sha}
+// 先读最新的再改再存;被别处抢先就重来。change 收到 {edits,src,cb,p,sy} 直接改
 async function store(what,change){
  for(let i=0;;i++){
-  const sha=await load(),d={edits:{...edits},src:{...srcs},cb:{...cbs},p:{...prods}};change(d);
-  try{await gh('PUT',{message:what,content:enc(JSON.stringify(d,null,1)+'\n'),sha});edits=d.edits;srcs=d.src;cbs=d.cb;prods=d.p;return}
+  const sha=await load(),d={...raw,edits:{...edits},src:{...srcs},cb:{...cbs},p:{...prods},sy:{...syncs}};change(d);
+  try{await gh('PUT',{message:what,content:enc(JSON.stringify(d,null,1)+'\n'),sha});edits=d.edits;srcs=d.src;cbs=d.cb;prods=d.p;syncs=d.sy;return}
   catch(c){if(c!=='conflict'||i>2)throw c}
  }
 }
@@ -280,7 +294,12 @@ const tag=x=>{const t=esc(x.src)+(x.n&&x.src==='KK'?' '+esc(x.n):'');return auth
 const pm=x=>auth?`<button type="button" class="pe" data-p="${esc(x.id)}" title="改产品负责人">${esc(x.p||'未填')}</button>`:esc(x.p||'未填');
 const prog=x=>({gone:'找不到',stop:'已终止',done:'已上线','?':'还没查'})[x.st]||x.nd||'没有进行中的节点';
 const lf=x=>x.lv==='done'?'':`<div class="lf${/已/.test(x.left.l)?' over':''}"><b>${x.left.n?x.left.n+' 天':'今天'}</b><small>${x.left.n?x.left.l:x.left.l.slice(1)}</small></div>`;
-const sum=x=>`<span class="why">${x.why.map(esc).join('；')||'按计划'}</span><small>承诺 ${esc(x.pr)} · ${esc(x.v||'未排版本')}${x.vd?' '+md(x.vd)+' 发布':''}${x.vd!==x.cvd?`（手改，项目中心是 ${md(x.cvd)||'空'}）`:''}${x.note?`<br>${esc(x.note)}`:''}</small>`;
+const sum=x=>`<span class="why">${x.why.map(esc).join('；')||'按计划'}</span><small>承诺 ${esc(x.pr)} · ${esc(x.v||'未排版本')}${x.vd?' '+md(x.vd)+' 发布':''}${x.vd!==x.cvd?`（手改，项目中心是 ${md(x.cvd)||'空'}）`:''}${[x.note,x.back].filter(Boolean).map(t=>`<br>${esc(t)}`).join('')}</small>`;
+const act=(x,k,t)=>`<button type="button" data-do="${k}" data-id="${esc(x.id)}">${t}</button>`;
+const acts=(x,late)=>{const last=x.ug&&!x.did?`<span>上次催 ${x.ug}</span>`:'';
+ if(!auth)return last&&`<div class="acts">${last}</div>`;
+ const undo=x.did&&(x.cb||[]).includes(x.ug+' 催过')?act(x,'un','撤销催过'):'';
+ return`<div class="acts"><button type="button" data-ed="${esc(x.id)}">点这里改</button>${late?'':x.sync?act(x,'ns','恢复催办'):(x.did?'':act(x,'ug','催过了'))+(x.can?act(x,'sy','已同步，不用催'):'')}${last}${late||x.sync?'':undo}</div>`};
 const form=x=>`<form class="efm" data-id="${esc(x.id)}">
  <label class="full">情况<textarea name="why" placeholder="清空就恢复自动判断">${esc(x.why.join('；'))}</textarea></label>
  <label>承诺日期<input type="date" name="pd" required value="${esc(x.pd)}"></label>
@@ -293,18 +312,20 @@ function render(){
  D=DATA.rows.map(judge);
  const live=D.filter(x=>x.lv!=='done').sort(by),done=D.filter(x=>x.lv==='done').sort((a,b)=>b.vd.localeCompare(a.vd));
  const cnt=k=>live.filter(x=>x.lv===k).length;
- const urge=live.filter(x=>x.lv==='bad'||x.lv==='warn').sort((a,b)=>(a.lv==='bad'?0:1)-(b.lv==='bad'?0:1)||by(a,b));
- $('h1').textContent=urge.length?`${live.length} 条承诺没上线，今天要催 ${urge.length} 条`:`${live.length} 条承诺没上线，今天没有要催的`;
- $('meta').textContent=`今天 ${TODAY} · 项目中心数据 ${DATA.snap}`;
+ const all=live.filter(x=>x.lv==='bad'||x.lv==='warn').sort((a,b)=>(a.lv==='bad'?0:1)-(b.lv==='bad'?0:1)||by(a,b));
+ const mute=all.filter(x=>x.sync),did=all.filter(x=>!x.sync&&x.did),urge=all.filter(x=>!x.sync&&!x.did);
+ $('h1').textContent=urge.length?`${live.length} 条承诺没上线，今天要催 ${urge.length} 条`:`${live.length} 条承诺没上线，${did.length?'今天要催的都催过了':'今天没有要催的'}`;
+ $('meta').textContent=`今天 ${TODAY} · 项目中心数据 ${DATA.snap}${did.length?` · 今天已催 ${did.length} 条`:''}`;
  const age=T-day(DATA.snap);
  if(age>=2){$('stale').hidden=false;$('stale').textContent=`项目中心数据已经 ${age} 天没更新，进度可能不准。`}
  $('figs').innerHTML=[['r',cnt('bad'),'赶不上'],['a',cnt('warn'),'有风险'],['a',cnt('watch'),'需关注'],['',cnt('ok'),'按计划'],['',done.length,'已上线']]
   .filter(f=>f[1]).map(([c,v,l])=>`<div class="fig ${c}"><b>${v}</b><span>${l}</span></div>`).join('');
 
- const li=x=>`<li class="${x.lv}${x.mine?' mine':''}"><div>${tag(x)}</div><div>${lf(x)}</div><div><b>${link(x.id,x.t)}</b><small>产品 ${pm(x)}</small></div><div>${esc(prog(x))}<small>当前节点</small></div><div>${open===x.id?form(x):auth?`<button type="button" class="ed" data-ed="${esc(x.id)}">${sum(x)}</button>`:sum(x)}</div></li>`;
+ const li=(x,off,late)=>`<li class="${off?'off':x.lv}${x.mine?' mine':''}"><div>${tag(x)}</div><div>${lf(x)}</div><div><b>${link(x.id,x.t)}</b><small>产品 ${pm(x)}</small></div><div>${esc(prog(x))}<small>当前节点</small></div><div>${open===x.id?form(x):auth?`<button type="button" class="ed" data-ed="${esc(x.id)}">${sum(x)}</button>`:sum(x)}${open===x.id?'':acts(x,late)}</div></li>`;
+ const group=(t,L,late)=>L.length?`<li><small class="whole">${t}</small></li>`+L.map(x=>li(x,!late,late)).join(''):'';
  // 改过、但已经不用催的也留在下面,方便再改回去
- const kept=live.filter(x=>!urge.includes(x)&&(x.id===open||x.mine||x.vd!==x.cvd||edits[x.id]?.at.slice(0,10)===TODAY));
- $('urge').innerHTML=(urge.map(li).join('')||'<li><div class="whole">都在计划内。</div></li>')+(kept.length?`<li><small class="whole">改过之后不用催的</small></li>`+kept.map(li).join(''):'');
+ const kept=live.filter(x=>!all.includes(x)&&(x.id===open||x.mine||x.vd!==x.cvd||edits[x.id]?.at.slice(0,10)===TODAY));
+ $('urge').innerHTML=(urge.map(x=>li(x)).join('')||`<li><div class="whole">${all.length?'今天没有要催的了。':'都在计划内。'}</div></li>`)+group('今天催过的，明天会回到上面',did)+group('已同步，不用催的。发布日变了、临近发版进度没跟上，或者过了发布日还没上线，会自动回到上面',mute)+group('改过之后不用催的',kept,true);
 
  const ends=live.flatMap(x=>[x.pd,x.vd]).filter(Boolean).map(day);
  const A=T,B=Math.max(T+14,...ends),pct=s=>Math.max(0,Math.min(100,(day(s)-A)/(B-A)*100));
@@ -344,6 +365,26 @@ $('urge').addEventListener('submit',async ev=>{
   open=null;busy=false;render();
  }catch(c){busy=false;btn.disabled=false;btn.textContent='保存';msg.textContent='没存进去。'+(ERR[c]||ERR.net)}
 });
+// —— 催过了 / 已同步,不用催:点一下就存。催过了记进催办记录,撤销就是删掉那一行
+const DO={
+ ug:['催过了',(d,x,l,n)=>{if(!l.some(v=>v.startsWith(n)))d.cb[x.id]={v:[...l,n],at:now()}}],
+ un:['撤销催过',(d,x,l,n)=>{d.cb[x.id]={v:l.filter(v=>v!==n),at:now()}}],
+ sy:['已同步不用催',(d,x)=>{d.sy[x.id]={v:true,at:now(),base:x.syb}}],
+ ns:['恢复催办',(d,x)=>{d.sy[x.id]={v:false,at:now()}}]};
+$('urge').addEventListener('click',async ev=>{
+ const b=ev.target.closest('[data-do]');if(!b||busy)return;
+ const id=b.dataset.id,x=D.find(d=>d.id===id),row=DATA.rows.find(r=>r.id===id),[what,change]=DO[b.dataset.do],t=b.textContent;
+ busy=true;b.disabled=true;b.textContent='保存中';b.parentNode.querySelector('.msg')?.remove();
+ try{
+  await store(`承诺页${what} ${id}`,d=>{const c=d.cb[id];change(d,x,c&&c.at>(row.cat||'')?c.v:row.cb||[],md(TODAY)+' 催过')});
+  // 别的一条正开着表单时,没存的字留着
+  const old=[...$('urge').querySelectorAll('form [name]')].map(e=>e.value);render();
+  [...$('urge').querySelectorAll('form [name]')].forEach((e,i)=>{if(i in old)e.value=old[i]});
+ }catch(c){b.disabled=false;b.textContent=t;b.parentNode.insertAdjacentHTML('beforeend',`<span class="msg" role="alert">没存进去。${esc(ERR[c]||ERR.net)}</span>`)}
+ busy=false;
+});
+// 页面开着过了零点:回来看的时候重新打开,「今天」才是对的
+document.addEventListener('visibilitychange',()=>{if(!document.hidden&&!busy&&!open&&!document.querySelector('dialog[open]')&&now().slice(0,10)!==TODAY)location.reload()});
 // —— 改来源、产品负责人:明细表和催办列表里都能点,共用一个弹窗;存在 src / p 两个键里
 const PICK={
  src:{lab:'需求来源',cur:x=>x.src,opts:()=>[...D.map(d=>d.src),'业务群','基层业务','售后','客户','企微'].filter(v=>v!=='其他'),need:true,log:'改来源'},
